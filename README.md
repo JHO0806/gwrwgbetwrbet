@@ -1,20 +1,27 @@
-# gwrwgbetwrbet
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>로얄 아레나 - 클래시 로얄 스타일</title>
+<title>그랜드마스터 체스 스튜디오 - Alpha-Beta Engine</title>
 <style>
   :root {
-    --bg-outer: #0b1020;
-    --frame-dark: #192236;
-    --frame-gold: #d4a024;
-    --frame-gold-bright: #fde047;
-    --elixir-main: #c026d3;
-    --elixir-glow: #e879f9;
-    --text-light: #fffbeb;
-    --text-dim: #cbd5e1;
+    --bg-main: #0c1017;
+    --bg-panel: #151c29;
+    --bg-card: #1d2738;
+    --border-subtle: #2b384e;
+    --border-gold: #d4a843;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --accent-gold: #eab308;
+    --accent-blue: #38bdf8;
+    --accent-green: #22c55e;
+    --accent-red: #ef4444;
+    --sq-light: #ebecd0;
+    --sq-dark: #779556;
+    --sq-last-light: #f5f682;
+    --sq-last-dark: #b9ca43;
+    --sq-check: #eb5757;
   }
 
   * {
@@ -25,544 +32,642 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background:
-      radial-gradient(circle at 50% 0%, #1e3a8a 0%, #111827 48%, var(--bg-outer) 100%);
-    color: var(--text-light);
+    background: radial-gradient(circle at top, #182235 0%, var(--bg-main) 72%);
+    color: var(--text-primary);
     font-family: 'Segoe UI', 'Malgun Gothic', -apple-system, sans-serif;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 10px;
+    padding: 14px;
   }
 
-  .royale-cabinet {
+  .app-header {
     width: 100%;
-    max-width: 472px;
-    background: linear-gradient(180deg, #24324d 0%, var(--frame-dark) 100%);
-    border: 3px solid var(--frame-gold);
-    border-radius: 20px;
-    padding: 11px 13px 13px;
-    box-shadow:
-      0 22px 55px rgba(0, 0, 0, 0.75),
-      0 0 0 2px rgba(15, 23, 42, 0.9),
-      inset 0 2px 0 rgba(254, 240, 138, 0.28);
-  }
-
-  /* 상단 크라운 & 타이머 바 */
-  .royale-top {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-
-  .crown-pill {
+    max-width: 1060px;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
-    border: 2px solid #475569;
-    border-radius: 12px;
-    padding: 5px 10px;
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
-  }
-
-  .crown-pill.player {
-    border-color: #3b82f6;
-  }
-
-  .crown-pill.enemy {
-    border-color: #ef4444;
-  }
-
-  .team-tag {
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: 0.4px;
-  }
-
-  .crown-pill.player .team-tag { color: #93c5fd; }
-  .crown-pill.enemy .team-tag { color: #fca5a5; }
-
-  .crown-icons {
-    font-size: 14px;
-    letter-spacing: 1px;
-    color: #facc15;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
-  }
-
-  .clock-badge {
-    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-    border: 2px solid var(--frame-gold);
-    border-radius: 12px;
-    padding: 4px 12px;
-    text-align: center;
-    min-width: 108px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
-  }
-
-  .clock-mode {
-    display: block;
-    font-size: 9.5px;
-    font-weight: 800;
-    color: #fde047;
-    letter-spacing: 0.4px;
-  }
-
-  .clock-badge.double .clock-mode {
-    color: #f5d0fe;
-  }
-
-  .clock-badge.sudden .clock-mode {
-    color: #fca5a5;
-  }
-
-  .clock-time {
-    display: block;
-    font-size: 16px;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-    color: #ffffff;
-    text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
-  }
-
-  /* 캔버스 영역 */
-  .arena-frame {
-    position: relative;
-    width: 424px;
-    max-width: 100%;
-    aspect-ratio: 424 / 610;
-    margin: 0 auto;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 10px 16px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
     border-radius: 14px;
-    overflow: hidden;
-    border: 3px solid #0f172a;
-    box-shadow:
-      inset 0 0 0 2px rgba(253, 224, 71, 0.35),
-      0 12px 28px rgba(0, 0, 0, 0.65);
-    background: #2f6f2e;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
   }
 
-  canvas {
+  .brand-block {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #facc15, #b45309);
+    color: #0f172a;
+    font-size: 20px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35);
+  }
+
+  .brand-title {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.2px;
+  }
+
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    margin: 1px 0 0;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  .ctrl-group label {
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  select, button.btn {
+    background: #243147;
+    color: var(--text-primary);
+    border: 1px solid #394b6b;
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s ease, transform 0.08s ease;
+  }
+
+  select:hover, button.btn:hover {
+    background: #2f405c;
+  }
+
+  button.btn:active {
+    transform: scale(0.97);
+  }
+
+  button.btn.primary {
+    background: linear-gradient(180deg, #eab308, #ca8a04);
+    color: #0f172a;
+    border-color: #fde047;
+  }
+
+  button.btn.primary:hover {
+    filter: brightness(1.05);
+  }
+
+  .main-grid {
+    width: 100%;
+    max-width: 1060px;
+    display: grid;
+    grid-template-columns: 28px 560px minmax(280px, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .main-grid {
+      grid-template-columns: 24px 1fr;
+    }
+    .side-panel {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* 좌측 실시간 형세 평가 바 */
+  .eval-bar-shell {
+    width: 24px;
+    height: 560px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+  }
+
+  @media (max-width: 960px) {
+    .eval-bar-shell {
+      height: auto;
+      aspect-ratio: 1 / 1;
+    }
+  }
+
+  .eval-white-fill {
+    width: 100%;
+    height: 50%;
+    background: linear-gradient(180deg, #f8fafc, #cbd5e1);
+    transition: height 0.25s ease;
+  }
+
+  .eval-center-mark {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    background: rgba(234, 179, 8, 0.85);
+    pointer-events: none;
+  }
+
+  /* 보드 래퍼 */
+  .board-container {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 3px solid #334155;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+  }
+
+  canvas#chessBoard {
     display: block;
     width: 100%;
     height: 100%;
-    cursor: crosshair;
-  }
-
-  .quick-tools {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    display: flex;
-    gap: 5px;
-    z-index: 4;
-  }
-
-  .tool-btn {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    border: 1.5px solid rgba(253, 224, 71, 0.55);
-    background: rgba(15, 23, 42, 0.78);
-    color: #fffbeb;
-    font-size: 12px;
-    font-weight: 800;
     cursor: pointer;
+  }
+
+  /* 우측 사이드 패널 */
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .panel-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  .status-banner {
     display: flex;
     align-items: center;
-    justify-content: center;
-    transition: transform 0.08s ease, background 0.12s ease;
-  }
-
-  .tool-btn:hover {
-    background: rgba(30, 41, 59, 0.95);
-    transform: translateY(-1px);
-  }
-
-  /* 하단 엘릭서 & 카드 핸드 */
-  .royale-deck-area {
-    margin-top: 9px;
-  }
-
-  .elixir-bar-wrap {
-    display: flex;
-    align-items: center;
+    justify-content: space-between;
     gap: 8px;
     margin-bottom: 8px;
   }
 
-  .elixir-drop {
-    width: 30px;
-    height: 30px;
-    border-radius: 50% 50% 50% 15%;
-    transform: rotate(-45deg);
-    background: radial-gradient(circle at 35% 30%, #fae8ff, #d946ef 55%, #701a75 100%);
-    border: 2px solid #f5d0fe;
-    display: flex;
+  .turn-pill {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    box-shadow: 0 0 14px rgba(217, 70, 239, 0.75);
-    flex-shrink: 0;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid #3b4d6b;
   }
 
-  .elixir-drop span {
-    transform: rotate(45deg);
+  .eval-readout {
     font-size: 13px;
     font-weight: 900;
-    color: #ffffff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-gold);
   }
 
-  .elixir-tube {
-    position: relative;
-    flex: 1;
-    height: 22px;
-    background: #090d16;
-    border-radius: 11px;
-    border: 2px solid #334155;
-    overflow: hidden;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+  .status-detail {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    min-height: 18px;
   }
 
-  .elixir-liquid {
-    height: 100%;
-    width: 50%;
-    background: linear-gradient(90deg, #9333ea 0%, #d946ef 65%, #f0abfc 100%);
-    box-shadow: 0 0 12px rgba(232, 121, 249, 0.7);
-    transition: width 0.05s linear;
-  }
-
-  .elixir-divisions {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    pointer-events: none;
-  }
-
-  .elixir-divisions span {
-    border-right: 1px solid rgba(15, 23, 42, 0.65);
-  }
-
-  .elixir-divisions span:last-child {
-    border-right: none;
-  }
-
-  .elixir-label {
-    position: absolute;
-    inset: 0;
+  .captured-row {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11.5px;
-    font-weight: 900;
-    color: #ffffff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
-    pointer-events: none;
-  }
-
-  .cards-row {
-    display: grid;
-    grid-template-columns: 1fr 72px;
-    gap: 8px;
-    align-items: stretch;
-  }
-
-  .hand-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-  }
-
-  .royale-card {
-    position: relative;
-    border-radius: 11px;
-    padding: 6px 4px 5px;
-    background: linear-gradient(180deg, #fef3c7 0%, #f59e0b 14%, #1e293b 14%, #0f172a 100%);
-    border: 2px solid #94a3b8;
-    display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    min-height: 82px;
-    cursor: pointer;
-    transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
-  }
-
-  .royale-card:hover:not(.locked) {
-    transform: translateY(-3px);
-    border-color: #fde047;
-  }
-
-  .royale-card.picked {
-    transform: translateY(-7px);
-    border-color: #fde047;
-    box-shadow:
-      0 0 16px rgba(250, 204, 21, 0.65),
-      0 8px 16px rgba(0, 0, 0, 0.55);
-  }
-
-  .royale-card.locked {
-    opacity: 0.45;
-    filter: grayscale(0.55);
-  }
-
-  .card-elixir-orb {
-    position: absolute;
-    top: -6px;
-    left: -5px;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #f5d0fe, #a21caf);
-    border: 1.5px solid #fae8ff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: 900;
-    color: #fff;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
-  }
-
-  .card-key {
-    position: absolute;
-    top: 3px;
-    right: 5px;
-    font-size: 9px;
-    font-weight: 800;
-    color: #451a03;
-  }
-
-  .card-emblem {
-    font-size: 21px;
-    line-height: 1;
-    margin-top: 8px;
-    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
-  }
-
-  .card-title {
-    font-size: 11px;
-    font-weight: 900;
-    color: #f8fafc;
-    margin-top: 2px;
-    white-space: nowrap;
-  }
-
-  .card-role {
-    font-size: 9px;
-    color: #fbbf24;
-    font-weight: 700;
-  }
-
-  .next-slot {
-    background: linear-gradient(180deg, #172033 0%, #0d1320 100%);
-    border: 2px solid #334155;
-    border-radius: 11px;
-    padding: 5px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-  }
-
-  .next-caption {
-    font-size: 9.5px;
-    color: var(--text-dim);
-    font-weight: 700;
-  }
-
-  .next-icon {
-    font-size: 18px;
-    margin: 2px 0;
-  }
-
-  .next-name {
-    font-size: 10px;
-    font-weight: 800;
-    color: #fde68a;
-  }
-
-  .next-cost {
-    font-size: 9.5px;
-    color: #e879f9;
-    font-weight: 800;
-  }
-
-  .royale-hint {
+    font-size: 14px;
+    min-height: 22px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.55);
     margin-top: 6px;
-    text-align: center;
-    font-size: 10.5px;
-    color: var(--text-dim);
   }
 
-  /* 모달 오버레이 */
-  .royale-modal {
+  .captured-row span.label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 700;
+  }
+
+  .engine-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .mini-stat {
+    background: var(--bg-card);
+    border: 1px solid #2a3952;
+    border-radius: 8px;
+    padding: 6px;
+    text-align: center;
+  }
+
+  .mini-stat .k {
+    display: block;
+    font-size: 10px;
+    color: var(--text-secondary);
+  }
+
+  .mini-stat .v {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .move-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-secondary);
+  }
+
+  .move-log {
+    height: 185px;
+    overflow-y: auto;
+    background: #0d121b;
+    border: 1px solid #263349;
+    border-radius: 8px;
+    padding: 6px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+  }
+
+  .move-pair {
+    display: grid;
+    grid-template-columns: 34px 1fr 1fr;
+    gap: 4px;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+
+  .move-pair:nth-child(odd) {
+    background: rgba(30, 41, 59, 0.35);
+  }
+
+  .move-num {
+    color: #64748b;
+  }
+
+  .move-token {
+    padding: 1px 5px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #e2e8f0;
+  }
+
+  .move-token:hover {
+    background: #334155;
+  }
+
+  .move-token.current {
+    background: #eab308;
+    color: #0f172a;
+    font-weight: 800;
+  }
+
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  /* 프로모션 선택 모달 */
+  .promo-modal {
     position: absolute;
     inset: 0;
-    background: rgba(8, 12, 24, 0.84);
-    backdrop-filter: blur(4px);
+    background: rgba(8, 12, 20, 0.78);
     display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 20px;
-    text-align: center;
-    z-index: 10;
+    z-index: 20;
   }
 
-  .royale-modal.show {
+  .promo-modal.active {
     display: flex;
   }
 
-  .modal-banner {
-    font-size: 30px;
-    font-weight: 900;
-    margin: 0 0 6px;
-    text-shadow: 0 3px 10px rgba(0, 0, 0, 0.8);
+  .promo-box {
+    background: var(--bg-panel);
+    border: 2px solid var(--accent-gold);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75);
   }
 
-  .modal-desc {
-    font-size: 13px;
-    color: #e2e8f0;
-    margin: 0 0 14px;
+  .promo-choices {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
   }
 
-  .summary-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    width: 100%;
-    max-width: 300px;
-    margin-bottom: 16px;
-  }
-
-  .summary-box {
-    background: rgba(15, 23, 42, 0.9);
-    border: 1.5px solid #475569;
-    border-radius: 10px;
-    padding: 7px;
-  }
-
-  .summary-box span {
-    display: block;
-    font-size: 10px;
-    color: #94a3b8;
-  }
-
-  .summary-box strong {
-    display: block;
-    font-size: 15px;
-    color: #fde047;
-    margin-top: 2px;
-  }
-
-  .royale-btn {
-    background: linear-gradient(180deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
-    color: #1e1b4b;
-    border: 2px solid #fef9c3;
+  .promo-btn {
+    width: 64px;
+    height: 64px;
+    font-size: 36px;
     border-radius: 12px;
-    padding: 9px 22px;
-    font-size: 14px;
-    font-weight: 900;
+    border: 2px solid #475569;
+    background: #1e293b;
+    color: #ffffff;
     cursor: pointer;
-    box-shadow: 0 5px 15px rgba(234, 179, 8, 0.45);
   }
 
-  .royale-btn:hover {
-    filter: brightness(1.05);
+  .promo-btn:hover {
+    border-color: var(--accent-gold);
+    background: #334155;
+  }
+
+  textarea.pgn-box {
+    width: 100%;
+    height: 66px;
+    margin-top: 8px;
+    background: #0d121b;
+    color: #cbd5e1;
+    border: 1px solid #263349;
+    border-radius: 8px;
+    padding: 6px;
+    font-family: monospace;
+    font-size: 11px;
+    resize: none;
   }
 </style>
 </head>
 <body>
 
-<div class="royale-cabinet">
-  <div class="royale-top">
-    <div class="crown-pill player">
-      <span class="team-tag">아군</span>
-      <span id="playerCrownDisplay" class="crown-icons">☆☆☆</span>
-    </div>
-
-    <div id="clockBadge" class="clock-badge">
-      <span id="clockMode" class="clock-mode">정규전</span>
-      <span id="clockTime" class="clock-time">03:00</span>
-    </div>
-
-    <div class="crown-pill enemy">
-      <span id="enemyCrownDisplay" class="crown-icons">☆☆☆</span>
-      <span class="team-tag">적군</span>
+<header class="app-header">
+  <div class="brand-block">
+    <div class="brand-badge">♔</div>
+    <div>
+      <h1 class="brand-title">그랜드마스터 체스 스튜디오</h1>
+      <p class="brand-sub">알파-베타 탐색 · 앙파상/캐슬링/프로모션 · 히트맵 &amp; PGN 기보</p>
     </div>
   </div>
 
-  <div class="arena-frame">
-    <div class="quick-tools">
-      <button id="muteBtn" class="tool-btn" title="사운드">🔊</button>
-      <button id="pauseBtn" class="tool-btn" title="일시정지 (P)">⏸</button>
-      <button id="resetBtn" class="tool-btn" title="재시작">↻</button>
+  <div class="toolbar">
+    <div class="ctrl-group">
+      <label for="modeSelect">모드</label>
+      <select id="modeSelect">
+        <option value="ai_black">1인 (백 vs AI 흑)</option>
+        <option value="ai_white">1인 (AI 백 vs 흑)</option>
+        <option value="pvp">2인 대전</option>
+      </select>
     </div>
 
-    <canvas id="royaleCanvas" width="424" height="610"></canvas>
-
-    <div id="royaleModal" class="royale-modal">
-      <h2 id="modalBanner" class="modal-banner">VICTORY</h2>
-      <p id="modalDesc" class="modal-desc">적 킹 타워를 파괴했습니다!</p>
-      <div class="summary-grid">
-        <div class="summary-box"><span>총 피해량</span><strong id="outDmg">0</strong></div>
-        <div class="summary-box"><span>적 유닛 처치</span><strong id="outKills">0</strong></div>
-        <div class="summary-box"><span>소모 엘릭서</span><strong id="outElixir">0</strong></div>
-        <div class="summary-box"><span>카드 사용</span><strong id="outSpawns">0</strong></div>
-      </div>
-      <button id="modalBtn" class="royale-btn">다시 전투</button>
+    <div class="ctrl-group">
+      <label for="depthSelect">AI 깊이</label>
+      <select id="depthSelect">
+        <option value="2">Lv.1 (깊이 2)</option>
+        <option value="3" selected>Lv.2 (깊이 3)</option>
+        <option value="4">Lv.3 (깊이 4)</option>
+      </select>
     </div>
+
+    <div class="ctrl-group">
+      <label for="themeSelect">보드 테마</label>
+      <select id="themeSelect">
+        <option value="classic">클래식 올리브</option>
+        <option value="walnut">월넛 우드</option>
+        <option value="ocean">오션 슬레이트</option>
+      </select>
+    </div>
+
+    <button id="flipBtn" class="btn" title="보드 회전">⇅ 회전</button>
+    <button id="hintBtn" class="btn" title="추천 수">💡 힌트</button>
+    <button id="soundBtn" class="btn" title="사운드">🔊</button>
+    <button id="newGameBtn" class="btn primary">새 게임</button>
+  </div>
+</header>
+
+<main class="main-grid">
+  <div class="eval-bar-shell" title="백/흑 형세 평가 바">
+    <div id="evalWhiteFill" class="eval-white-fill"></div>
+    <div class="eval-center-mark"></div>
   </div>
 
-  <div class="royale-deck-area">
-    <div class="elixir-bar-wrap">
-      <div class="elixir-drop"><span id="elixirCountNum">5</span></div>
-      <div class="elixir-tube">
-        <div id="elixirLiquid" class="elixir-liquid"></div>
-        <div class="elixir-divisions">
-          <span></span><span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span><span></span>
+  <div class="board-container">
+    <canvas id="chessBoard" width="560" height="560"></canvas>
+
+    <div id="promoModal" class="promo-modal">
+      <div class="promo-box">
+        <div style="font-size:14px;font-weight:800;">승진(프로모션) 기물 선택</div>
+        <div class="promo-choices">
+          <button class="promo-btn" data-promo="q">♕</button>
+          <button class="promo-btn" data-promo="r">♖</button>
+          <button class="promo-btn" data-promo="b">♗</button>
+          <button class="promo-btn" data-promo="n">♘</button>
         </div>
-        <div id="elixirText" class="elixir-label">5.0 / 10</div>
-      </div>
-    </div>
-
-    <div class="cards-row">
-      <div id="handGrid" class="hand-grid"></div>
-      <div class="next-slot">
-        <span class="next-caption">다음</span>
-        <span id="nextIcon" class="next-icon">🔥</span>
-        <span id="nextName" class="next-name">파이어볼</span>
-        <span id="nextCost" class="next-cost">4 엘릭서</span>
       </div>
     </div>
   </div>
 
-  <div class="royale-hint">
-    카드 클릭 또는 <b>1~4</b>키 선택 · 아군 진영 클릭 소환(사이드 타워 파괴 시 해당 측면 전진 소환)
-  </div>
-</div>
+  <aside class="side-panel">
+    <div class="panel-card">
+      <div class="status-banner">
+        <span id="turnBadge" class="turn-pill">⚪ 백 차례</span>
+        <span id="evalText" class="eval-readout">+0.0</span>
+      </div>
+      <div id="statusText" class="status-detail">기물을 클릭하거나 드래그하여 이동하세요.</div>
+
+      <div class="captured-row">
+        <span class="label">백이 잡은 기물</span>
+        <span id="capByWhite">-</span>
+      </div>
+      <div class="captured-row">
+        <span class="label">흑이 잡은 기물</span>
+        <span id="capByBlack">-</span>
+      </div>
+
+      <div class="engine-stats">
+        <div class="mini-stat"><span class="k">탐색 노드</span><span id="statNodes" class="v">0</span></div>
+        <div class="mini-stat"><span class="k">사고 시간</span><span id="statTime" class="v">0ms</span></div>
+        <div class="mini-stat"><span class="k">최선 수</span><span id="statBest" class="v">-</span></div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="move-list-header">
+        <span>기보 (SAN)</span>
+        <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-weight:600;">
+          <input id="heatmapToggle" type="checkbox"> 공격맵
+        </label>
+      </div>
+      <div id="moveLog" class="move-log"></div>
+
+      <div class="action-row">
+        <button id="undoBtn" class="btn">↶ 무르기</button>
+        <button id="copyPgnBtn" class="btn">📋 PGN 복사</button>
+      </div>
+      <textarea id="pgnOutput" class="pgn-box" readonly placeholder="대국 기보(PGN)가 여기에 표시됩니다."></textarea>
+    </div>
+  </aside>
+</main>
 
 <script>
-const W = 424;
-const H = 610;
-const RIVER_Y1 = 287;
-const RIVER_Y2 = 323;
-const RIVER_CY = (RIVER_Y1 + RIVER_Y2) / 2;
-const BRIDGES = [
-  { x: 96, w: 54 },
-  { x: 328, w: 54 }
-];
-const DEPLOY_Y = 327;
-const MAX_ELIXIR = 10;
+/**
+ * ============================================================================
+ * 그랜드마스터 체스 스튜디오
+ * ============================================================================
+ * 0x88 / 8x8 좌표 체계:
+ * - rank 0 = 8랭크(흑 진영 상단), rank 7 = 1랭크(백 진영 하단)
+ * - file 0..7 = a..h
+ * - piece 코드: 'P','N','B','R','Q','K' (대문자=백, 소문자=흑)
+ * ============================================================================
+ */
 
-class RoyaleAudio {
+const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'];
+
+const GLYPHS = {
+  K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙',
+  k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟'
+};
+
+const PIECE_VALUES = {
+  p: 100,
+  n: 320,
+  b: 330,
+  r: 500,
+  q: 900,
+  k: 20000
+};
+
+const THEMES = {
+  classic: { light: '#ebecd0', dark: '#779556', lastL: '#f5f682', lastD: '#b9ca43', coordL: '#779556', coordD: '#ebecd0' },
+  walnut:  { light: '#f0d9b5', dark: '#b58863', lastL: '#f7ec79', lastD: '#dac34b', coordL: '#b58863', coordD: '#f0d9b5' },
+  ocean:   { light: '#dee3e6', dark: '#8ca2ad', lastL: '#f9e784', lastD: '#c2be55', coordL: '#8ca2ad', coordD: '#dee3e6' }
+};
+
+// 위치 평가 테이블 (백 기준 rank 0=상단 -> rank 7=하단; 흑은 7 - r로 대칭 적용)
+const PST = {
+  p: [
+    [  0,   0,   0,   0,   0,   0,   0,   0],
+    [ 50,  50,  50,  50,  50,  50,  50,  50],
+    [ 10,  10,  20,  30,  30,  20,  10,  10],
+    [  5,   5,  10,  25,  25,  10,   5,   5],
+    [  0,   0,   0,  20,  20,   0,   0,   0],
+    [  5,  -5, -10,   0,   0, -10,  -5,   5],
+    [  5,  10,  10, -20, -20,  10,  10,   5],
+    [  0,   0,   0,   0,   0,   0,   0,   0]
+  ],
+  n: [
+    [-50, -40, -30, -30, -30, -30, -40, -50],
+    [-40, -20,   0,   0,   0,   0, -20, -40],
+    [-30,   0,  10,  15,  15,  10,   0, -30],
+    [-30,   5,  15,  20,  20,  15,   5, -30],
+    [-30,   0,  15,  20,  20,  15,   0, -30],
+    [-30,   5,  10,  15,  15,  10,   5, -30],
+    [-40, -20,   0,   5,   5,   0, -20, -40],
+    [-50, -40, -30, -30, -30, -30, -40, -50]
+  ],
+  b: [
+    [-20, -10, -10, -10, -10, -10, -10, -20],
+    [-10,   0,   0,   0,   0,   0,   0, -10],
+    [-10,   0,   5,  10,  10,   5,   0, -10],
+    [-10,   5,   5,  10,  10,   5,   5, -10],
+    [-10,   0,  10,  10,  10,  10,   0, -10],
+    [-10,  10,  10,  10,  10,  10,  10, -10],
+    [-10,   5,   0,   0,   0,   0,   5, -10],
+    [-20, -10, -10, -10, -10, -10, -10, -20]
+  ],
+  r: [
+    [  0,   0,   0,   0,   0,   0,   0,   0],
+    [  5,  10,  10,  10,  10,  10,  10,   5],
+    [ -5,   0,   0,   0,   0,   0,   0,  -5],
+    [ -5,   0,   0,   0,   0,   0,   0,  -5],
+    [ -5,   0,   0,   0,   0,   0,   0,  -5],
+    [ -5,   0,   0,   0,   0,   0,   0,  -5],
+    [ -5,   0,   0,   0,   0,   0,   0,  -5],
+    [  0,   0,   0,   5,   5,   0,   0,   0]
+  ],
+  q: [
+    [-20, -10, -10,  -5,  -5, -10, -10, -20],
+    [-10,   0,   0,   0,   0,   0,   0, -10],
+    [-10,   0,   5,   5,   5,   5,   0, -10],
+    [ -5,   0,   5,   5,   5,   5,   0,  -5],
+    [  0,   0,   5,   5,   5,   5,   0,  -5],
+    [-10,   5,   5,   5,   5,   5,   0, -10],
+    [-10,   0,   5,   0,   0,   0,   0, -10],
+    [-20, -10, -10,  -5,  -5, -10, -10, -20]
+  ],
+  k: [
+    [-30, -40, -40, -50, -50, -40, -40, -30],
+    [-30, -40, -40, -50, -50, -40, -40, -30],
+    [-30, -40, -40, -50, -50, -40, -40, -30],
+    [-30, -40, -40, -50, -50, -40, -40, -30],
+    [-20, -30, -30, -40, -40, -30, -30, -20],
+    [-10, -20, -20, -20, -20, -20, -20, -10],
+    [ 20,  20,   0,   0,   0,   0,  20,  20],
+    [ 20,  30,  10,   0,   0,  10,  30,  20]
+  ]
+};
+
+// 주요 오프닝 수 (시작 키 -> 후보 수 [fromR, fromC, toR, toC, promo])
+const OPENING_BOOK = {
+  'start': [
+    [6, 4, 4, 4, null], // e4
+    [6, 3, 4, 3, null], // d4
+    [7, 6, 5, 5, null], // Nf3
+    [6, 2, 4, 2, null]  // c4
+  ],
+  'e4': [
+    [1, 4, 3, 4, null], // e5
+    [1, 2, 3, 2, null], // c5 (시실리안)
+    [1, 4, 2, 4, null]  // e6 (프렌치)
+  ],
+  'd4': [
+    [1, 3, 3, 3, null], // d5
+    [0, 6, 2, 5, null]  // Nf6 (킹스 인디언 / 님조-인디언)
+  ]
+};
+
+class ChessSound {
   constructor() {
     this.ctx = null;
     this.muted = false;
@@ -585,1162 +690,1013 @@ class RoyaleAudio {
     return this.muted;
   }
 
-  tone(f1, f2, dur, type, vol, delay = 0) {
+  playMove(isCapture, isCheck) {
     const ctx = this.context();
     if (!ctx) return;
-    const t = ctx.currentTime + delay;
+    const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(f1, t);
-    if (f2) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.type = isCapture ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(isCapture ? 210 : 320, now);
+    osc.frequency.exponentialRampToValueAtTime(isCapture ? 75 : 140, now + 0.09);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(isCapture ? 0.11 : 0.07, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
     osc.connect(g);
     g.connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + dur + 0.02);
-  }
+    osc.start(now);
+    osc.stop(now + 0.12);
 
-  deploy() {
-    this.tone(240, 480, 0.11, 'triangle', 0.075);
-    this.tone(360, 620, 0.09, 'sine', 0.045, 0.03);
-  }
-
-  hit(kind) {
-    if (kind === 'arrow') this.tone(860, 380, 0.06, 'triangle', 0.035);
-    else if (kind === 'dragon') this.tone(280, 120, 0.14, 'sawtooth', 0.05);
-    else this.tone(175, 80, 0.08, 'square', 0.04);
-  }
-
-  boom() {
-    this.tone(135, 35, 0.34, 'sawtooth', 0.11);
-    this.tone(85, 28, 0.38, 'triangle', 0.09, 0.03);
-  }
-
-  towerDown() {
-    this.tone(200, 50, 0.45, 'sawtooth', 0.11);
-    this.tone(310, 95, 0.32, 'square', 0.06, 0.07);
-  }
-
-  fanfare(win) {
-    const seq = win ? [523.25, 659.25, 783.99, 1046.5] : [392.0, 349.23, 311.13, 261.63];
-    seq.forEach((n, i) => this.tone(n, null, 0.22, win ? 'triangle' : 'sawtooth', 0.08, i * 0.11));
+    if (isCheck) {
+      const cOsc = ctx.createOscillator();
+      const cGain = ctx.createGain();
+      cOsc.type = 'sawtooth';
+      cOsc.frequency.setValueAtTime(580, now + 0.05);
+      cOsc.frequency.setValueAtTime(740, now + 0.11);
+      cGain.gain.setValueAtTime(0.001, now + 0.05);
+      cGain.gain.linearRampToValueAtTime(0.06, now + 0.06);
+      cGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+      cOsc.connect(cGain);
+      cGain.connect(ctx.destination);
+      cOsc.start(now + 0.05);
+      cOsc.stop(now + 0.22);
+    }
   }
 }
 
-const CARDS = {
-  knight: {
-    id: 'knight',
-    name: '기사',
-    cost: 3,
-    icon: '⚔️',
-    role: '근접 탱커',
-    kind: 'unit',
-    count: 1,
-    spread: 0,
-    unit: {
-      hp: 540,
-      dmg: 50,
-      range: 28,
-      speed: 58,
-      r: 14,
-      cd: 0.78,
-      sight: 155,
-      buildingOnly: false,
-      flying: false,
-      splash: 0,
-      proj: null,
-      accent: '#3b82f6'
-    }
-  },
-  archer: {
-    id: 'archer',
-    name: '아처',
-    cost: 3,
-    icon: '🏹',
-    role: '원거리 2명',
-    kind: 'unit',
-    count: 2,
-    spread: 22,
-    unit: {
-      hp: 215,
-      dmg: 35,
-      range: 128,
-      speed: 66,
-      r: 11,
-      cd: 0.72,
-      sight: 165,
-      buildingOnly: false,
-      flying: false,
-      splash: 0,
-      proj: { speed: 295, color: '#f472b6', size: 3.5, sound: 'arrow' },
-      accent: '#ec4899'
-    }
-  },
-  giant: {
-    id: 'giant',
-    name: '자이언트',
-    cost: 5,
-    icon: '🗿',
-    role: '타워 직행',
-    kind: 'unit',
-    count: 1,
-    spread: 0,
-    unit: {
-      hp: 1420,
-      dmg: 80,
-      range: 30,
-      speed: 39,
-      r: 19,
-      cd: 1.05,
-      sight: 140,
-      buildingOnly: true,
-      flying: false,
-      splash: 0,
-      proj: null,
-      accent: '#f97316'
-    }
-  },
-  skarmy: {
-    id: 'skarmy',
-    name: '해골 군대',
-    cost: 3,
-    icon: '💀',
-    role: '물량 5마리',
-    kind: 'unit',
-    count: 5,
-    spread: 34,
-    unit: {
-      hp: 75,
-      dmg: 27,
-      range: 24,
-      speed: 78,
-      r: 9,
-      cd: 0.65,
-      sight: 150,
-      buildingOnly: false,
-      flying: false,
-      splash: 0,
-      proj: null,
-      accent: '#e2e8f0'
-    }
-  },
-  dragon: {
-    id: 'dragon',
-    name: '베이비 드래곤',
-    cost: 4,
-    icon: '🐉',
-    role: '공중 광역',
-    kind: 'unit',
-    count: 1,
-    spread: 0,
-    unit: {
-      hp: 690,
-      dmg: 58,
-      range: 94,
-      speed: 68,
-      r: 16,
-      cd: 0.95,
-      sight: 160,
-      buildingOnly: false,
-      flying: true,
-      splash: 34,
-      proj: { speed: 245, color: '#fb923c', size: 6, sound: 'dragon' },
-      accent: '#10b981'
-    }
-  },
-  fireball: {
-    id: 'fireball',
-    name: '파이어볼',
-    cost: 4,
-    icon: '🔥',
-    role: '광역 마법',
-    kind: 'spell',
-    radius: 68,
-    unitDmg: 250,
-    towerDmg: 120,
-    travel: 0.34,
-    color: '#f97316'
-  }
-};
-
-const DECK_LIST = ['knight', 'archer', 'giant', 'skarmy', 'dragon', 'fireball', 'knight', 'archer'];
-
-class CardDeck {
-  constructor(list) {
-    this.reset(list);
-  }
-
-  shuffle(arr) {
-    const copy = [...arr];
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
-  }
-
-  reset(list) {
-    const s = this.shuffle(list);
-    this.hand = s.slice(0, 4);
-    this.queue = s.slice(4);
-    this.slot = 0;
-  }
-
-  current() {
-    return CARDS[this.hand[this.slot]];
-  }
-
-  next() {
-    return CARDS[this.queue[0]];
-  }
-
-  pick(i) {
-    if (i >= 0 && i < 4) this.slot = i;
-  }
-
-  cycle(i) {
-    const used = this.hand[i];
-    const nextId = this.queue.shift();
-    this.hand[i] = nextId;
-    this.queue.push(used);
-    this.slot = i;
-  }
+function isWhitePiece(p) {
+  return p && p >= 'A' && p <= 'Z';
 }
 
-function dist(ax, ay, bx, by) {
-  return Math.hypot(ax - bx, ay - by);
+function isBlackPiece(p) {
+  return p && p >= 'a' && p <= 'z';
 }
 
-function nearestBridge(x) {
-  return Math.abs(x - BRIDGES[0].x) < Math.abs(x - BRIDGES[1].x) ? BRIDGES[0] : BRIDGES[1];
+function pieceColor(p) {
+  if (!p) return null;
+  return isWhitePiece(p) ? 'w' : 'b';
 }
 
-function nextPoint(u, target) {
-  if (u.flying) return { x: target.x, y: target.y };
-  const southToNorth = u.y > RIVER_Y2 && target.y < RIVER_Y1;
-  const northToSouth = u.y < RIVER_Y1 && target.y > RIVER_Y2;
-  if (southToNorth || northToSouth) {
-    const br = nearestBridge(u.x);
-    const enterY = southToNorth ? RIVER_Y2 + 6 : RIVER_Y1 - 6;
-    const exitY = southToNorth ? RIVER_Y1 - 8 : RIVER_Y2 + 8;
-    if (Math.abs(u.x - br.x) > 12 && Math.abs(u.y - RIVER_CY) > 22) {
-      return { x: br.x, y: enterY };
-    }
-    return { x: br.x, y: exitY };
-  }
-  return { x: target.x, y: target.y };
+function inBounds(r, c) {
+  return r >= 0 && r < 8 && c >= 0 && c < 8;
 }
 
-function canDeploy(x, y, card, towers) {
-  if (x < 18 || x > W - 18 || y < 22 || y > H - 20) return false;
-  if (card.kind === 'spell') return true;
-  if (y > RIVER_Y1 - 6 && y < RIVER_Y2 + 6) return false;
-  if (y >= DEPLOY_Y) return true;
-
-  const leftAlive = towers.some(t => t.id === 'e_left' && t.hp > 0);
-  const rightAlive = towers.some(t => t.id === 'e_right' && t.hp > 0);
-  if (x < W / 2 && !leftAlive && y >= 172) return true;
-  if (x >= W / 2 && !rightAlive && y >= 172) return true;
-  return false;
+function cloneBoard(b) {
+  return b.map(row => [...row]);
 }
 
-function makeTowers() {
-  return [
-    { id: 'e_king', team: 'enemy', x: 212, y: 64, hp: 2100, maxHp: 2100, r: 29, range: 138, dmg: 42, cdMax: 0.95, cd: 0, king: true, awake: false, flash: 0, recoil: 0 },
-    { id: 'e_left', team: 'enemy', x: 96, y: 152, hp: 1150, maxHp: 1150, r: 21, range: 128, dmg: 32, cdMax: 0.85, cd: 0, king: false, awake: true, flash: 0, recoil: 0 },
-    { id: 'e_right', team: 'enemy', x: 328, y: 152, hp: 1150, maxHp: 1150, r: 21, range: 128, dmg: 32, cdMax: 0.85, cd: 0, king: false, awake: true, flash: 0, recoil: 0 },
-    { id: 'p_king', team: 'player', x: 212, y: 546, hp: 2100, maxHp: 2100, r: 29, range: 138, dmg: 42, cdMax: 0.95, cd: 0, king: true, awake: false, flash: 0, recoil: 0 },
-    { id: 'p_left', team: 'player', x: 96, y: 458, hp: 1150, maxHp: 1150, r: 21, range: 128, dmg: 32, cdMax: 0.85, cd: 0, king: false, awake: true, flash: 0, recoil: 0 },
-    { id: 'p_right', team: 'player', x: 328, y: 458, hp: 1150, maxHp: 1150, r: 21, range: 128, dmg: 32, cdMax: 0.85, cd: 0, king: false, awake: true, flash: 0, recoil: 0 }
-  ];
-}
-
-function makeUnit(team, cardId, x, y) {
-  const c = CARDS[cardId];
-  const u = c.unit;
-  const enemy = team === 'enemy';
+function makeInitialPosition() {
   return {
-    team,
-    cardId,
-    x,
-    y,
-    vx: 0,
-    vy: enemy ? 1 : -1,
-    hp: u.hp,
-    maxHp: u.hp,
-    dmg: u.dmg,
-    range: u.range,
-    speed: u.speed,
-    r: u.r,
-    cdMax: u.cd,
-    cd: 0.25,
-    sight: u.sight,
-    buildingOnly: u.buildingOnly,
-    flying: u.flying,
-    splash: u.splash,
-    proj: u.proj ? { ...u.proj } : null,
-    accent: enemy ? '#ef4444' : u.accent,
-    phase: Math.random() * Math.PI * 2,
-    flash: 0,
-    swing: 0
+    board: [
+      ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'],
+      ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'],
+      [null, null, null, null, null, null, null, null],
+      [null, null, null, null, null, null, null, null],
+      [null, null, null, null, null, null, null, null],
+      [null, null, null, null, null, null, null, null],
+      ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'],
+      ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R']
+    ],
+    turn: 'w',
+    castling: { wK: true, wQ: true, bK: true, bQ: true },
+    enPassant: null, // [r, c] 또는 null
+    halfMoveClock: 0,
+    fullMoveNumber: 1
   };
 }
 
-class BotOpponent {
+function positionKey(state) {
+  const rows = state.board.map(r => r.map(x => x || '.').join('')).join('/');
+  const ep = state.enPassant ? `${state.enPassant[0]},${state.enPassant[1]}` : '-';
+  const c = `${state.castling.wK ? 'K' : ''}${state.castling.wQ ? 'Q' : ''}${state.castling.bK ? 'k' : ''}${state.castling.bQ ? 'q' : ''}` || '-';
+  return `${rows}|${state.turn}|${c}|${ep}`;
+}
+
+function findKing(board, color) {
+  const target = color === 'w' ? 'K' : 'k';
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      if (board[r][c] === target) return [r, c];
+    }
+  }
+  return null;
+}
+
+function isSquareAttacked(board, tr, tc, byColor) {
+  const pawnDir = byColor === 'w' ? 1 : -1;
+  const pawnChar = byColor === 'w' ? 'P' : 'p';
+  for (const dc of [-1, 1]) {
+    const pr = tr + pawnDir;
+    const pc = tc + dc;
+    if (inBounds(pr, pc) && board[pr][pc] === pawnChar) return true;
+  }
+
+  const knightChar = byColor === 'w' ? 'N' : 'n';
+  const kOffsets = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+  for (const [dr, dc] of kOffsets) {
+    const nr = tr + dr;
+    const nc = tc + dc;
+    if (inBounds(nr, nc) && board[nr][nc] === knightChar) return true;
+  }
+
+  const kingChar = byColor === 'w' ? 'K' : 'k';
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      const kr = tr + dr;
+      const kc = tc + dc;
+      if (inBounds(kr, kc) && board[kr][kc] === kingChar) return true;
+    }
+  }
+
+  const orthoDirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  const rookQ = byColor === 'w' ? ['R', 'Q'] : ['r', 'q'];
+  for (const [dr, dc] of orthoDirs) {
+    let nr = tr + dr;
+    let nc = tc + dc;
+    while (inBounds(nr, nc)) {
+      const p = board[nr][nc];
+      if (p) {
+        if (rookQ.includes(p)) return true;
+        break;
+      }
+      nr += dr;
+      nc += dc;
+    }
+  }
+
+  const diagDirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+  const bishopQ = byColor === 'w' ? ['B', 'Q'] : ['b', 'q'];
+  for (const [dr, dc] of diagDirs) {
+    let nr = tr + dr;
+    let nc = tc + dc;
+    while (inBounds(nr, nc)) {
+      const p = board[nr][nc];
+      if (p) {
+        if (bishopQ.includes(p)) return true;
+        break;
+      }
+      nr += dr;
+      nc += dc;
+    }
+  }
+
+  return false;
+}
+
+function isInCheck(board, color) {
+  const kPos = findKing(board, color);
+  if (!kPos) return false;
+  return isSquareAttacked(board, kPos[0], kPos[1], color === 'w' ? 'b' : 'w');
+}
+
+function applyMoveRaw(state, move) {
+  const next = {
+    board: cloneBoard(state.board),
+    turn: state.turn === 'w' ? 'b' : 'w',
+    castling: { ...state.castling },
+    enPassant: null,
+    halfMoveClock: state.halfMoveClock + 1,
+    fullMoveNumber: state.turn === 'b' ? state.fullMoveNumber + 1 : state.fullMoveNumber
+  };
+
+  const [fr, fc] = [move.fromR, move.fromC];
+  const [tr, tc] = [move.toR, move.toC];
+  const piece = next.board[fr][fc];
+  const targetPiece = next.board[tr][tc];
+  const isPawn = piece && piece.toLowerCase() === 'p';
+
+  if (isPawn || targetPiece || move.isEnPassant) {
+    next.halfMoveClock = 0;
+  }
+
+  next.board[fr][fc] = null;
+
+  if (move.isEnPassant) {
+    const capRow = fr;
+    next.board[capRow][tc] = null;
+  }
+
+  if (move.isCastle) {
+    if (tc === 6) {
+      // 킹사이드 캐슬링
+      next.board[tr][5] = next.board[tr][7];
+      next.board[tr][7] = null;
+    } else if (tc === 2) {
+      // 퀸사이드 캐슬링
+      next.board[tr][3] = next.board[tr][0];
+      next.board[tr][0] = null;
+    }
+  }
+
+  let placed = piece;
+  if (move.promo) {
+    placed = state.turn === 'w' ? move.promo.toUpperCase() : move.promo.toLowerCase();
+  }
+  next.board[tr][tc] = placed;
+
+  // 폰 두 칸 전진 시 앙파상 타겟 기록
+  if (isPawn && Math.abs(tr - fr) === 2) {
+    next.enPassant = [(fr + tr) / 2, fc];
+  }
+
+  // 캐슬링 권리 갱신
+  if (piece === 'K') { next.castling.wK = false; next.castling.wQ = false; }
+  if (piece === 'k') { next.castling.bK = false; next.castling.bQ = false; }
+  if (piece === 'R' && fr === 7 && fc === 7) next.castling.wK = false;
+  if (piece === 'R' && fr === 7 && fc === 0) next.castling.wQ = false;
+  if (piece === 'r' && fr === 0 && fc === 7) next.castling.bK = false;
+  if (piece === 'r' && fr === 0 && fc === 0) next.castling.bQ = false;
+  if (targetPiece === 'R' && tr === 7 && tc === 7) next.castling.wK = false;
+  if (targetPiece === 'R' && tr === 7 && tc === 0) next.castling.wQ = false;
+  if (targetPiece === 'r' && tr === 0 && tc === 7) next.castling.bK = false;
+  if (targetPiece === 'r' && tr === 0 && tc === 0) next.castling.bQ = false;
+
+  return next;
+}
+
+function generatePseudoLegalMoves(state, color = state.turn) {
+  const moves = [];
+  const b = state.board;
+
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p = b[r][c];
+      if (!p || pieceColor(p) !== color) continue;
+      const lower = p.toLowerCase();
+
+      if (lower === 'p') {
+        const dir = color === 'w' ? -1 : 1;
+        const startRank = color === 'w' ? 6 : 1;
+        const promoRank = color === 'w' ? 0 : 7;
+
+        const r1 = r + dir;
+        if (inBounds(r1, c) && !b[r1][c]) {
+          if (r1 === promoRank) {
+            for (const pr of ['q', 'r', 'b', 'n']) {
+              moves.push({ fromR: r, fromC: c, toR: r1, toC: c, promo: pr });
+            }
+          } else {
+            moves.push({ fromR: r, fromC: c, toR: r1, toC: c, promo: null });
+            const r2 = r + dir * 2;
+            if (r === startRank && inBounds(r2, c) && !b[r2][c]) {
+              moves.push({ fromR: r, fromC: c, toR: r2, toC: c, promo: null });
+            }
+          }
+        }
+
+        for (const dc of [-1, 1]) {
+          const nc = c + dc;
+          if (!inBounds(r1, nc)) continue;
+          const occ = b[r1][nc];
+          if (occ && pieceColor(occ) !== color) {
+            if (r1 === promoRank) {
+              for (const pr of ['q', 'r', 'b', 'n']) {
+                moves.push({ fromR: r, fromC: c, toR: r1, toC: nc, promo: pr, captured: occ });
+              }
+            } else {
+              moves.push({ fromR: r, fromC: c, toR: r1, toC: nc, promo: null, captured: occ });
+            }
+          } else if (state.enPassant && state.enPassant[0] === r1 && state.enPassant[1] === nc) {
+            moves.push({
+              fromR: r,
+              fromC: c,
+              toR: r1,
+              toC: nc,
+              promo: null,
+              isEnPassant: true,
+              captured: color === 'w' ? 'p' : 'P'
+            });
+          }
+        }
+      } else if (lower === 'n') {
+        const jumps = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+        for (const [dr, dc] of jumps) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (!inBounds(nr, nc)) continue;
+          const occ = b[nr][nc];
+          if (!occ || pieceColor(occ) !== color) {
+            moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, promo: null, captured: occ || null });
+          }
+        }
+      } else if (lower === 'b' || lower === 'r' || lower === 'q') {
+        const dirs = [];
+        if (lower === 'b' || lower === 'q') dirs.push([-1, -1], [-1, 1], [1, -1], [1, 1]);
+        if (lower === 'r' || lower === 'q') dirs.push([-1, 0], [1, 0], [0, -1], [0, 1]);
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr;
+          let nc = c + dc;
+          while (inBounds(nr, nc)) {
+            const occ = b[nr][nc];
+            if (!occ) {
+              moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, promo: null });
+            } else {
+              if (pieceColor(occ) !== color) {
+                moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, promo: null, captured: occ });
+              }
+              break;
+            }
+            nr += dr;
+            nc += dc;
+          }
+        }
+      } else if (lower === 'k') {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (!dr && !dc) continue;
+            const nr = r + dr;
+            const nc = c + dc;
+            if (!inBounds(nr, nc)) continue;
+            const occ = b[nr][nc];
+            if (!occ || pieceColor(occ) !== color) {
+              moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, promo: null, captured: occ || null });
+            }
+          }
+        }
+
+        // 캐슬링
+        const opp = color === 'w' ? 'b' : 'w';
+        const homeR = color === 'w' ? 7 : 0;
+        if (r === homeR && c === 4 && !isInCheck(b, color)) {
+          const canK = color === 'w' ? state.castling.wK : state.castling.bK;
+          const canQ = color === 'w' ? state.castling.wQ : state.castling.bQ;
+          if (canK && !b[homeR][5] && !b[homeR][6] && b[homeR][7] && b[homeR][7].toLowerCase() === 'r') {
+            if (!isSquareAttacked(b, homeR, 5, opp) && !isSquareAttacked(b, homeR, 6, opp)) {
+              moves.push({ fromR: homeR, fromC: 4, toR: homeR, toC: 6, promo: null, isCastle: true });
+            }
+          }
+          if (canQ && !b[homeR][3] && !b[homeR][2] && !b[homeR][1] && b[homeR][0] && b[homeR][0].toLowerCase() === 'r') {
+            if (!isSquareAttacked(b, homeR, 3, opp) && !isSquareAttacked(b, homeR, 2, opp)) {
+              moves.push({ fromR: homeR, fromC: 4, toR: homeR, toC: 2, promo: null, isCastle: true });
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return moves;
+}
+
+function generateLegalMoves(state) {
+  const pseudo = generatePseudoLegalMoves(state, state.turn);
+  const legal = [];
+  for (const m of pseudo) {
+    const next = applyMoveRaw(state, m);
+    if (!isInCheck(next.board, state.turn)) {
+      legal.push(m);
+    }
+  }
+  return legal;
+}
+
+function evaluateBoard(board) {
+  let score = 0;
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p = board[r][c];
+      if (!p) continue;
+      const lower = p.toLowerCase();
+      const base = PIECE_VALUES[lower] || 0;
+      const pstTable = PST[lower];
+      const posVal = pstTable ? (isWhitePiece(p) ? pstTable[r][c] : pstTable[7 - r][c]) : 0;
+      if (isWhitePiece(p)) score += base + posVal;
+      else score -= base + posVal;
+    }
+  }
+  return score; // 양수 = 백 우세, 음수 = 흑 우세
+}
+
+function scoreMoveForOrdering(board, move) {
+  let s = 0;
+  if (move.promo) s += 800;
+  const victim = move.captured || board[move.toR][move.toC];
+  const attacker = board[move.fromR][move.fromC];
+  if (victim && attacker) {
+    s += (PIECE_VALUES[victim.toLowerCase()] || 0) * 10 - (PIECE_VALUES[attacker.toLowerCase()] || 0);
+  }
+  if (move.isCastle) s += 120;
+  return s;
+}
+
+class ChessEngineAI {
   constructor() {
-    this.reset();
+    this.nodes = 0;
   }
 
-  reset() {
-    this.elixir = 5;
-    this.timer = 1.4;
-    this.lane = 0;
-  }
+  pickBestMove(state, depth, historySan) {
+    this.nodes = 0;
+    const t0 = performance.now();
 
-  tick(dt, mult, state, deployFn) {
-    this.elixir = Math.min(MAX_ELIXIR, this.elixir + dt * 0.72 * mult);
-    this.timer -= dt;
-    if (this.timer > 0) return;
-
-    const threats = state.units.filter(u => u.team === 'player' && u.y < 320 && u.hp > 0);
-    let cardId = 'knight';
-    let x = this.lane % 2 === 0 ? 96 : 328;
-    let y = 190;
-
-    if (threats.length >= 3 && this.elixir >= 4) {
-      cardId = Math.random() < 0.5 ? 'fireball' : 'dragon';
-      const ax = threats.reduce((s, u) => s + u.x, 0) / threats.length;
-      const ay = threats.reduce((s, u) => s + u.y, 0) / threats.length;
-      x = cardId === 'fireball' ? ax : (ax < W / 2 ? 96 : 328);
-      y = cardId === 'fireball' ? ay : 188;
-    } else if (this.elixir >= 8) {
-      const pool = ['giant', 'dragon', 'skarmy', 'archer', 'knight'];
-      cardId = pool[Math.floor(Math.random() * pool.length)];
-      x = (this.lane % 2 === 0 ? 96 : 328) + (Math.random() * 24 - 12);
-      y = 182;
-      this.lane++;
-    } else if (this.elixir >= 4) {
-      const pool = ['knight', 'archer', 'skarmy', 'dragon'];
-      cardId = pool[Math.floor(Math.random() * pool.length)];
-      x = (this.lane % 2 === 0 ? 96 : 328) + (Math.random() * 24 - 12);
-      y = 192;
-      this.lane++;
-    } else {
-      this.timer = 0.6;
-      return;
+    // 초반 오프닝 북 활용
+    if (historySan.length === 0 && OPENING_BOOK.start) {
+      const pick = OPENING_BOOK.start[Math.floor(Math.random() * OPENING_BOOK.start.length)];
+      return {
+        move: { fromR: pick[0], fromC: pick[1], toR: pick[2], toC: pick[3], promo: pick[4] },
+        nodes: 1,
+        elapsedMs: Math.round(performance.now() - t0),
+        score: state.turn === 'w' ? 25 : -25,
+        fromBook: true
+      };
     }
 
-    const c = CARDS[cardId];
-    if (this.elixir >= c.cost) {
-      this.elixir -= c.cost;
-      deployFn('enemy', cardId, x, y);
-      this.timer = Math.max(1.15, 2.35 - mult * 0.35);
+    const legal = generateLegalMoves(state);
+    if (legal.length === 0) {
+      return { move: null, nodes: 0, elapsedMs: 0, score: 0, fromBook: false };
+    }
+
+    const maximizing = state.turn === 'w';
+    legal.sort((a, b) =>
+      maximizing
+        ? scoreMoveForOrdering(state.board, b) - scoreMoveForOrdering(state.board, a)
+        : scoreMoveForOrdering(state.board, b) - scoreMoveForOrdering(state.board, a)
+    );
+
+    let bestMove = legal[0];
+    let bestVal = maximizing ? -Infinity : Infinity;
+    let alpha = -Infinity;
+    let beta = Infinity;
+
+    for (const m of legal) {
+      const next = applyMoveRaw(state, m);
+      const val = this.alphaBeta(next, depth - 1, alpha, beta, !maximizing);
+      if (maximizing) {
+        if (val > bestVal) {
+          bestVal = val;
+          bestMove = m;
+        }
+        alpha = Math.max(alpha, bestVal);
+      } else {
+        if (val < bestVal) {
+          bestVal = val;
+          bestMove = m;
+        }
+        beta = Math.min(beta, bestVal);
+      }
+      if (beta <= alpha) break;
+    }
+
+    return {
+      move: bestMove,
+      nodes: this.nodes,
+      elapsedMs: Math.max(1, Math.round(performance.now() - t0)),
+      score: bestVal,
+      fromBook: false
+    };
+  }
+
+  alphaBeta(state, depth, alpha, beta, maximizing) {
+    this.nodes++;
+    const legal = generateLegalMoves(state);
+    if (legal.length === 0) {
+      if (isInCheck(state.board, state.turn)) {
+        return maximizing ? -99999 - depth * 100 : 99999 + depth * 100;
+      }
+      return 0; // 스테일메이트
+    }
+
+    if (depth <= 0) {
+      return evaluateBoard(state.board);
+    }
+
+    legal.sort((a, b) => scoreMoveForOrdering(state.board, b) - scoreMoveForOrdering(state.board, a));
+
+    if (maximizing) {
+      let maxEval = -Infinity;
+      for (const m of legal) {
+        const ev = this.alphaBeta(applyMoveRaw(state, m), depth - 1, alpha, beta, false);
+        if (ev > maxEval) maxEval = ev;
+        if (ev > alpha) alpha = ev;
+        if (beta <= alpha) break;
+      }
+      return maxEval;
     } else {
-      this.timer = 0.5;
+      let minEval = Infinity;
+      for (const m of legal) {
+        const ev = this.alphaBeta(applyMoveRaw(state, m), depth - 1, alpha, beta, true);
+        if (ev < minEval) minEval = ev;
+        if (ev < beta) beta = ev;
+        if (beta <= alpha) break;
+      }
+      return minEval;
     }
   }
 }
 
-class RoyaleGame {
+function formatMoveSAN(beforeState, move, afterState) {
+  if (move.isCastle) {
+    return move.toC === 6 ? 'O-O' : 'O-O-O';
+  }
+  const piece = beforeState.board[move.fromR][move.fromC];
+  const lower = piece ? piece.toLowerCase() : 'p';
+  const isCap = Boolean(move.captured || move.isEnPassant || beforeState.board[move.toR][move.toC]);
+  const dest = `${FILES[move.toC]}${RANKS[move.toR]}`;
+
+  let san = '';
+  if (lower === 'p') {
+    if (isCap) san += `${FILES[move.fromC]}x`;
+    san += dest;
+    if (move.promo) san += `=${move.promo.toUpperCase()}`;
+  } else {
+    san += lower.toUpperCase();
+    if (isCap) san += 'x';
+    san += dest;
+  }
+
+  const oppLegal = generateLegalMoves(afterState);
+  if (isInCheck(afterState.board, afterState.turn)) {
+    san += oppLegal.length === 0 ? '#' : '+';
+  }
+  return san;
+}
+
+class ChessStudioApp {
   constructor() {
-    this.canvas = document.getElementById('royaleCanvas');
+    this.canvas = document.getElementById('chessBoard');
     this.ctx = this.canvas.getContext('2d');
-    this.audio = new RoyaleAudio();
-    this.deck = new CardDeck(DECK_LIST);
-    this.bot = new BotOpponent();
-    this.cursor = { x: W / 2, y: 440, over: false };
-    this.paused = false;
-    this.lastTime = 0;
-    this.shake = 0;
+    this.sound = new ChessSound();
+    this.ai = new ChessEngineAI();
 
-    this.bindUI();
-    this.restart();
-    requestAnimationFrame(t => this.loop(t));
+    this.flipped = false;
+    this.themeKey = 'classic';
+    this.mode = 'ai_black';
+    this.aiDepth = 3;
+    this.showHeatmap = false;
+
+    this.selectedSq = null;
+    this.legalTargets = [];
+    this.hintMove = null;
+    this.pendingPromoMoves = null;
+    this.aiThinking = false;
+
+    this.history = []; // { state, move, san, capturedPiece }
+    this.state = makeInitialPosition();
+    this.lastMove = null;
+    this.gameStatus = 'active'; // 'active' | 'checkmate' | 'stalemate' | 'draw'
+
+    this.bindEvents();
+    this.startNewGame();
+    requestAnimationFrame(() => this.renderLoop());
   }
 
-  restart() {
-    this.elixir = 5;
-    this.clock = 180;
-    this.sudden = false;
-    this.over = false;
-    this.paused = false;
-    this.shake = 0;
+  bindEvents() {
+    this.canvas.addEventListener('pointerdown', e => this.handleBoardClick(e));
 
-    this.towers = makeTowers();
-    this.units = [];
-    this.shots = [];
-    this.spells = [];
-    this.sparks = [];
-    this.popups = [];
-
-    this.metrics = { dmg: 0, kills: 0, elixir: 0, spawns: 0 };
-    this.deck.reset(DECK_LIST);
-    this.bot.reset();
-
-    document.getElementById('royaleModal').classList.remove('show');
-    document.getElementById('pauseBtn').textContent = '⏸';
-    this.renderCards();
-    this.renderHUD();
-  }
-
-  bindUI() {
-    this.canvas.addEventListener('pointermove', e => {
-      const r = this.canvas.getBoundingClientRect();
-      this.cursor.x = ((e.clientX - r.left) / r.width) * W;
-      this.cursor.y = ((e.clientY - r.top) / r.height) * H;
-      this.cursor.over = true;
+    document.getElementById('modeSelect').addEventListener('change', e => {
+      this.mode = e.target.value;
+      this.startNewGame();
     });
 
-    this.canvas.addEventListener('pointerleave', () => {
-      this.cursor.over = false;
+    document.getElementById('depthSelect').addEventListener('change', e => {
+      this.aiDepth = parseInt(e.target.value, 10);
     });
 
-    this.canvas.addEventListener('pointerdown', e => {
-      if (this.over || this.paused) return;
-      this.audio.context();
-      const r = this.canvas.getBoundingClientRect();
-      const x = ((e.clientX - r.left) / r.width) * W;
-      const y = ((e.clientY - r.top) / r.height) * H;
-      this.playerDeploy(x, y);
+    document.getElementById('themeSelect').addEventListener('change', e => {
+      this.themeKey = e.target.value;
+      this.draw();
     });
 
-    window.addEventListener('keydown', e => {
-      if (e.key >= '1' && e.key <= '4') {
-        this.deck.pick(parseInt(e.key, 10) - 1);
-        this.renderCards();
-      } else if (e.key === 'p' || e.key === 'P') {
-        this.togglePause();
+    document.getElementById('flipBtn').addEventListener('click', () => {
+      this.flipped = !this.flipped;
+      this.draw();
+    });
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      if (this.gameStatus !== 'active' || this.aiThinking) return;
+      const res = this.ai.pickBestMove(this.state, Math.max(2, this.aiDepth), this.history.map(h => h.san));
+      this.hintMove = res.move;
+      document.getElementById('statNodes').textContent = res.nodes.toLocaleString();
+      document.getElementById('statTime').textContent = `${res.elapsedMs}ms`;
+      document.getElementById('statBest').textContent = res.move
+        ? `${FILES[res.move.fromC]}${RANKS[res.move.fromR]}→${FILES[res.move.toC]}${RANKS[res.move.toR]}`
+        : '-';
+      this.draw();
+    });
+
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      const m = this.sound.toggle();
+      document.getElementById('soundBtn').textContent = m ? '🔇' : '🔊';
+    });
+
+    document.getElementById('newGameBtn').addEventListener('click', () => this.startNewGame());
+
+    document.getElementById('undoBtn').addEventListener('click', () => this.undoMove());
+
+    document.getElementById('copyPgnBtn').addEventListener('click', () => {
+      const pgn = this.buildPGN();
+      document.getElementById('pgnOutput').value = pgn;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(pgn).catch(() => {});
       }
     });
 
-    document.getElementById('pauseBtn').addEventListener('click', () => this.togglePause());
-    document.getElementById('resetBtn').addEventListener('click', () => this.restart());
-    document.getElementById('modalBtn').addEventListener('click', () => {
-      if (this.paused && !this.over) this.togglePause();
-      else this.restart();
+    document.getElementById('heatmapToggle').addEventListener('change', e => {
+      this.showHeatmap = e.target.checked;
+      this.draw();
     });
-    document.getElementById('muteBtn').addEventListener('click', () => {
-      const m = this.audio.toggle();
-      document.getElementById('muteBtn').textContent = m ? '🔇' : '🔊';
-    });
-  }
 
-  togglePause() {
-    if (this.over) return;
-    this.paused = !this.paused;
-    document.getElementById('pauseBtn').textContent = this.paused ? '▶' : '⏸';
-    const modal = document.getElementById('royaleModal');
-    if (this.paused) {
-      document.getElementById('modalBanner').textContent = 'PAUSED';
-      document.getElementById('modalBanner').style.color = '#93c5fd';
-      document.getElementById('modalDesc').textContent = '전투가 일시 정지되었습니다.';
-      document.getElementById('modalBtn').textContent = '계속하기';
-      modal.classList.add('show');
-    } else {
-      modal.classList.remove('show');
-      this.lastTime = performance.now();
-    }
-  }
-
-  elixirMult() {
-    return this.sudden || this.clock <= 60 ? 2 : 1;
-  }
-
-  playerDeploy(x, y) {
-    const slot = this.deck.slot;
-    const card = this.deck.current();
-    if (!canDeploy(x, y, card, this.towers)) {
-      this.addPopup(x, y, '소환 불가', '#f87171', 12);
-      return;
-    }
-    if (this.elixir < card.cost) {
-      this.addPopup(x, y, '엘릭서 부족', '#e879f9', 12);
-      return;
-    }
-    this.elixir -= card.cost;
-    this.metrics.elixir += card.cost;
-    this.spawnCard('player', card.id, x, y);
-    this.deck.cycle(slot);
-    this.renderCards();
-  }
-
-  spawnCard(team, cardId, x, y) {
-    const c = CARDS[cardId];
-    this.audio.deploy();
-    if (c.kind === 'spell') {
-      this.spells.push({
-        team,
-        x,
-        y,
-        r: c.radius,
-        uDmg: c.unitDmg,
-        tDmg: c.towerDmg,
-        t: 0,
-        dur: c.travel
-      });
-      this.addSparks(x, y, c.color, 14);
-      return;
-    }
-
-    for (let i = 0; i < c.count; i++) {
-      let ox = 0;
-      let oy = 0;
-      if (c.count > 1) {
-        const ang = (Math.PI * 2 * i) / c.count;
-        const rad = c.spread * (0.45 + 0.55 * ((i % 2) * 0.5 + 0.5));
-        ox = Math.cos(ang) * rad;
-        oy = Math.sin(ang) * rad * 0.65;
-      }
-      const ux = Math.max(20, Math.min(W - 20, x + ox));
-      const uy = Math.max(28, Math.min(H - 24, y + oy));
-      const unit = makeUnit(team, cardId, ux, uy);
-      this.units.push(unit);
-      this.addSparks(ux, uy, unit.accent, 8);
-      if (team === 'player') this.metrics.spawns++;
-    }
-  }
-
-  hurt(team, target, amt, splash = false) {
-    if (!target || target.hp <= 0) return;
-    const d = Math.max(1, Math.round(amt));
-    const alive = target.hp > 0;
-    target.hp -= d;
-    target.flash = 0.12;
-    if (team === 'player') this.metrics.dmg += d;
-    if (!splash || d >= 35) {
-      this.addPopup(target.x + (Math.random() * 14 - 7), target.y - target.r - 8, `-${d}`, team === 'player' ? '#fde047' : '#fca5a5', 12);
-    }
-    if (alive && target.hp <= 0) {
-      target.hp = 0;
-      this.onDown(team, target);
-    }
-  }
-
-  onDown(team, target) {
-    this.addSparks(target.x, target.y, target.king ? '#fde047' : '#f87171', 22);
-    if (target.king !== undefined) {
-      this.audio.towerDown();
-      this.shake = Math.max(this.shake, target.king ? 11 : 6.5);
-      this.addPopup(target.x, target.y - 16, '타워 파괴!', '#fde047', 16);
-      this.renderHUD();
-      if (target.king) {
-        this.endMatch(target.team === 'enemy' ? 'player' : 'enemy', target.team === 'enemy' ? '적 킹 타워를 무너뜨렸습니다!' : '아군 킹 타워가 함락되었습니다.');
-      }
-    } else if (team === 'player' && target.r <= 20) {
-      this.metrics.kills++;
-    }
-  }
-
-  pickTarget(u) {
-    const foe = u.team === 'player' ? 'enemy' : 'player';
-    let best = null;
-    let bestScore = Infinity;
-
-    if (!u.buildingOnly) {
-      for (const o of this.units) {
-        if (o.team !== foe || o.hp <= 0) continue;
-        const d = dist(u.x, u.y, o.x, o.y);
-        if (d <= u.sight && d < bestScore) {
-          bestScore = d;
-          best = o;
-        }
-      }
-    }
-    if (best) return best;
-
-    for (const t of this.towers) {
-      if (t.team !== foe || t.hp <= 0) continue;
-      const d = dist(u.x, u.y, t.x, t.y) + (t.king ? 95 : 0);
-      if (d < bestScore) {
-        bestScore = d;
-        best = t;
-      }
-    }
-    return best;
-  }
-
-  update(dt) {
-    if (this.paused || this.over) {
-      this.updateFX(dt);
-      return;
-    }
-
-    if (!this.sudden) {
-      this.clock -= dt;
-      if (this.clock <= 0) {
-        this.clock = 0;
-        const pc = this.crowns('enemy');
-        const ec = this.crowns('player');
-        if (pc > ec) return this.endMatch('player', '크라운 우세로 승리했습니다!');
-        if (ec > pc) return this.endMatch('enemy', '크라운 열세로 패배했습니다.');
-        this.sudden = true;
-        this.addPopup(W / 2, H / 2, '서든데스! (2배 엘릭서)', '#fca5a5', 17);
-      }
-    } else {
-      this.clock += dt;
-      if (this.clock >= 120) {
-        const pHp = this.teamHp('player');
-        const eHp = this.teamHp('enemy');
-        return this.endMatch(pHp >= eHp ? 'player' : 'enemy', '연장전 종료 · 타워 체력 판정');
-      }
-    }
-
-    const mult = this.elixirMult();
-    this.elixir = Math.min(MAX_ELIXIR, this.elixir + dt * 0.72 * mult);
-    this.bot.tick(dt, mult, this, (tm, id, x, y) => this.spawnCard(tm, id, x, y));
-
-    for (const u of this.units) {
-      if (u.hp <= 0) continue;
-      u.phase += dt * u.speed * 0.14;
-      if (u.flash > 0) u.flash = Math.max(0, u.flash - dt);
-      if (u.swing > 0) u.swing = Math.max(0, u.swing - dt);
-      if (u.cd > 0) u.cd = Math.max(0, u.cd - dt);
-
-      const target = this.pickTarget(u);
-      if (!target) continue;
-      const d = dist(u.x, u.y, target.x, target.y);
-
-      if (d <= u.range + target.r) {
-        u.vx = (target.x - u.x) / Math.max(1, d);
-        u.vy = (target.y - u.y) / Math.max(1, d);
-        if (u.cd <= 0) {
-          u.cd = u.cdMax;
-          u.swing = 0.22;
-          if (u.proj) {
-            this.audio.hit(u.proj.sound);
-            this.shots.push({
-              team: u.team,
-              x: u.x,
-              y: u.y,
-              target,
-              dmg: u.dmg,
-              splash: u.splash,
-              speed: u.proj.speed,
-              color: u.proj.color,
-              size: u.proj.size
-            });
-          } else {
-            this.audio.hit('melee');
-            if (u.splash > 0) this.splashHit(u.team, target.x, target.y, u.splash, u.dmg, 0.5);
-            else this.hurt(u.team, target, u.dmg, false);
-          }
-        }
-      } else {
-        const wp = nextPoint(u, target);
-        const dx = wp.x - u.x;
-        const dy = wp.y - u.y;
-        const len = Math.hypot(dx, dy) || 1;
-        let mx = (dx / len) * u.speed;
-        let my = (dy / len) * u.speed;
-
-        if (!u.flying) {
-          for (const o of this.units) {
-            if (o === u || o.hp <= 0 || o.flying) continue;
-            const sd = dist(u.x, u.y, o.x, o.y);
-            const minS = u.r + o.r + 2;
-            if (sd > 0 && sd < minS) {
-              const p = ((minS - sd) / minS) * u.speed * 0.65;
-              mx += ((u.x - o.x) / sd) * p;
-              my += ((u.y - o.y) / sd) * p;
-            }
-          }
-        }
-        u.x += mx * dt;
-        u.y += my * dt;
-        u.vx = mx;
-        u.vy = my;
-      }
-    }
-
-    for (const t of this.towers) {
-      if (t.hp <= 0) continue;
-      if (t.flash > 0) t.flash = Math.max(0, t.flash - dt);
-      if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - dt);
-      if (t.cd > 0) t.cd = Math.max(0, t.cd - dt);
-      if (t.king && !t.awake && t.hp < t.maxHp) t.awake = true;
-      if (t.king && !t.awake) continue;
-
-      const foe = t.team === 'player' ? 'enemy' : 'player';
-      let bestU = null;
-      let bestD = t.range;
-      for (const u of this.units) {
-        if (u.team !== foe || u.hp <= 0) continue;
-        const d = dist(t.x, t.y, u.x, u.y);
-        if (d <= bestD + u.r) {
-          bestD = d;
-          bestU = u;
-        }
-      }
-      if (bestU && t.cd <= 0) {
-        t.cd = t.cdMax;
-        t.recoil = 0.16;
-        this.audio.hit('arrow');
-        this.shots.push({
-          team: t.team,
-          x: t.x,
-          y: t.y - 6,
-          target: bestU,
-          dmg: t.dmg,
-          splash: 0,
-          speed: 340,
-          color: t.team === 'player' ? '#60a5fa' : '#f87171',
-          size: 4.5
-        });
-      }
-    }
-
-    for (let i = this.shots.length - 1; i >= 0; i--) {
-      const s = this.shots[i];
-      if (!s.target || s.target.hp <= 0) {
-        this.shots.splice(i, 1);
-        continue;
-      }
-      const dx = s.target.x - s.x;
-      const dy = s.target.y - s.y;
-      const d = Math.hypot(dx, dy) || 1;
-      const step = s.speed * dt;
-      if (d <= step + s.target.r * 0.5) {
-        if (s.splash > 0) {
-          this.splashHit(s.team, s.target.x, s.target.y, s.splash, s.dmg, 0.5);
-          this.addSparks(s.target.x, s.target.y, s.color, 10);
-        } else {
-          this.hurt(s.team, s.target, s.dmg, false);
-        }
-        this.shots.splice(i, 1);
-      } else {
-        s.x += (dx / d) * step;
-        s.y += (dy / d) * step;
-      }
-    }
-
-    for (let i = this.spells.length - 1; i >= 0; i--) {
-      const sp = this.spells[i];
-      sp.t += dt;
-      if (sp.t >= sp.dur) {
-        this.audio.boom();
-        this.shake = Math.max(this.shake, 7.5);
-        this.addSparks(sp.x, sp.y, '#fb923c', 26);
-        const foe = sp.team === 'player' ? 'enemy' : 'player';
-        for (const u of this.units) {
-          if (u.team === foe && u.hp > 0 && dist(sp.x, sp.y, u.x, u.y) <= sp.r + u.r) {
-            this.hurt(sp.team, u, sp.uDmg, true);
-          }
-        }
-        for (const t of this.towers) {
-          if (t.team === foe && t.hp > 0 && dist(sp.x, sp.y, t.x, t.y) <= sp.r + t.r) {
-            this.hurt(sp.team, t, sp.tDmg, true);
-          }
-        }
-        this.spells.splice(i, 1);
-      }
-    }
-
-    this.units = this.units.filter(u => u.hp > 0);
-    this.updateFX(dt);
-    this.renderHUD();
-    this.renderCards();
-  }
-
-  splashHit(team, cx, cy, r, dmg, edge) {
-    const foe = team === 'player' ? 'enemy' : 'player';
-    for (const u of this.units) {
-      if (u.team === foe && u.hp > 0) {
-        const d = dist(cx, cy, u.x, u.y);
-        if (d <= r + u.r) {
-          const f = Math.max(edge, 1 - (d / (r + u.r)) * (1 - edge));
-          this.hurt(team, u, dmg * f, true);
-        }
-      }
-    }
-    for (const t of this.towers) {
-      if (t.team === foe && t.hp > 0) {
-        const d = dist(cx, cy, t.x, t.y);
-        if (d <= r + t.r) this.hurt(team, t, dmg * edge, true);
-      }
-    }
-  }
-
-  updateFX(dt) {
-    if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 28);
-    for (let i = this.sparks.length - 1; i >= 0; i--) {
-      const p = this.sparks[i];
-      p.life -= dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      if (p.life <= 0) this.sparks.splice(i, 1);
-    }
-    for (let i = this.popups.length - 1; i >= 0; i--) {
-      const m = this.popups[i];
-      m.life -= dt;
-      m.y -= 25 * dt;
-      if (m.life <= 0) this.popups.splice(i, 1);
-    }
-  }
-
-  addSparks(x, y, color, n) {
-    for (let i = 0; i < n; i++) {
-      const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.3;
-      const sp = 35 + Math.random() * 85;
-      this.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2.5 + Math.random() * 3, color, life: 0.4, max: 0.4 });
-    }
-  }
-
-  addPopup(x, y, text, color, size) {
-    this.popups.push({ x, y, text, color, size, life: 0.78, max: 0.78 });
-  }
-
-  crowns(team) {
-    return this.towers.filter(t => t.team === team && t.hp <= 0).length;
-  }
-
-  teamHp(team) {
-    return this.towers.filter(t => t.team === team && t.hp > 0).reduce((s, t) => s + t.hp, 0);
-  }
-
-  endMatch(winner, desc) {
-    if (this.over) return;
-    this.over = true;
-    this.audio.fanfare(winner === 'player');
-    const modal = document.getElementById('royaleModal');
-    const banner = document.getElementById('modalBanner');
-    banner.textContent = winner === 'player' ? 'VICTORY!' : 'DEFEAT';
-    banner.style.color = winner === 'player' ? '#fde047' : '#f87171';
-    document.getElementById('modalDesc').textContent = desc;
-    document.getElementById('modalBtn').textContent = '다시 전투';
-    document.getElementById('outDmg').textContent = this.metrics.dmg.toLocaleString();
-    document.getElementById('outKills').textContent = String(this.metrics.kills);
-    document.getElementById('outElixir').textContent = String(this.metrics.elixir);
-    document.getElementById('outSpawns').textContent = String(this.metrics.spawns);
-    modal.classList.add('show');
-  }
-
-  renderHUD() {
-    const pC = this.crowns('enemy');
-    const eC = this.crowns('player');
-    document.getElementById('playerCrownDisplay').textContent = '★'.repeat(pC) + '☆'.repeat(3 - pC);
-    document.getElementById('enemyCrownDisplay').textContent = '★'.repeat(eC) + '☆'.repeat(3 - eC);
-
-    const s = Math.max(0, Math.floor(this.clock));
-    document.getElementById('clockTime').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-
-    const badge = document.getElementById('clockBadge');
-    const mode = document.getElementById('clockMode');
-    badge.classList.remove('double', 'sudden');
-    if (this.sudden) {
-      badge.classList.add('sudden');
-      mode.textContent = '서든데스 2X';
-    } else if (this.clock <= 60) {
-      badge.classList.add('double');
-      mode.textContent = '2배 엘릭서';
-    } else {
-      mode.textContent = '정규전';
-    }
-
-    document.getElementById('elixirCountNum').textContent = String(Math.floor(this.elixir));
-    document.getElementById('elixirLiquid').style.width = `${(this.elixir / MAX_ELIXIR) * 100}%`;
-    document.getElementById('elixirText').textContent = `${this.elixir.toFixed(1)} / ${MAX_ELIXIR}`;
-  }
-
-  renderCards() {
-    const grid = document.getElementById('handGrid');
-    grid.innerHTML = '';
-    this.deck.hand.forEach((id, idx) => {
-      const c = CARDS[id];
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `royale-card${idx === this.deck.slot ? ' picked' : ''}${this.elixir < c.cost ? ' locked' : ''}`;
-      btn.innerHTML = `
-        <span class="card-elixir-orb">${c.cost}</span>
-        <span class="card-key">${idx + 1}</span>
-        <span class="card-emblem">${c.icon}</span>
-        <span class="card-title">${c.name}</span>
-        <span class="card-role">${c.role}</span>
-      `;
+    document.querySelectorAll('.promo-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        this.deck.pick(idx);
-        this.renderCards();
+        const pr = btn.getAttribute('data-promo');
+        if (!this.pendingPromoMoves) return;
+        const chosen = this.pendingPromoMoves.find(m => m.promo === pr) || this.pendingPromoMoves[0];
+        this.pendingPromoMoves = null;
+        document.getElementById('promoModal').classList.remove('active');
+        this.commitMove(chosen);
       });
-      grid.appendChild(btn);
     });
+  }
 
-    const nxt = this.deck.next();
-    document.getElementById('nextIcon').textContent = nxt.icon;
-    document.getElementById('nextName').textContent = nxt.name;
-    document.getElementById('nextCost').textContent = `${nxt.cost} 엘릭서`;
+  startNewGame() {
+    this.state = makeInitialPosition();
+    this.history = [];
+    this.selectedSq = null;
+    this.legalTargets = [];
+    this.hintMove = null;
+    this.pendingPromoMoves = null;
+    this.lastMove = null;
+    this.gameStatus = 'active';
+    this.aiThinking = false;
+    this.flipped = this.mode === 'ai_white';
+
+    document.getElementById('promoModal').classList.remove('active');
+    document.getElementById('statNodes').textContent = '0';
+    document.getElementById('statTime').textContent = '0ms';
+    document.getElementById('statBest').textContent = '-';
+    document.getElementById('pgnOutput').value = '';
+
+    this.updateUI();
+    this.draw();
+    this.maybeTriggerAI();
+  }
+
+  isAITurn() {
+    if (this.gameStatus !== 'active') return false;
+    if (this.mode === 'ai_black') return this.state.turn === 'b';
+    if (this.mode === 'ai_white') return this.state.turn === 'w';
+    return false;
+  }
+
+  maybeTriggerAI() {
+    if (!this.isAITurn() || this.aiThinking) return;
+    this.aiThinking = true;
+    this.updateUI();
+
+    setTimeout(() => {
+      if (this.gameStatus !== 'active' || !this.isAITurn()) {
+        this.aiThinking = false;
+        this.updateUI();
+        return;
+      }
+      const res = this.ai.pickBestMove(this.state, this.aiDepth, this.history.map(h => h.san));
+      document.getElementById('statNodes').textContent = res.nodes.toLocaleString();
+      document.getElementById('statTime').textContent = `${res.elapsedMs}ms`;
+      if (res.move) {
+        document.getElementById('statBest').textContent =
+          `${FILES[res.move.fromC]}${RANKS[res.move.fromR]}→${FILES[res.move.toC]}${RANKS[res.move.toR]}`;
+        this.commitMove(res.move);
+      }
+      this.aiThinking = false;
+      this.updateUI();
+    }, 120);
+  }
+
+  canvasToBoardSq(clientX, clientY) {
+    const rect = this.canvas.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * this.canvas.width;
+    const y = ((clientY - rect.top) / rect.height) * this.canvas.height;
+    const sqSize = this.canvas.width / 8;
+    const vc = Math.floor(x / sqSize);
+    const vr = Math.floor(y / sqSize);
+    if (!inBounds(vr, vc)) return null;
+    const r = this.flipped ? 7 - vr : vr;
+    const c = this.flipped ? 7 - vc : vc;
+    return [r, c];
+  }
+
+  handleBoardClick(e) {
+    if (this.gameStatus !== 'active' || this.aiThinking || this.pendingPromoMoves) return;
+    if (this.isAITurn()) return;
+
+    const sq = this.canvasToBoardSq(e.clientX, e.clientY);
+    if (!sq) return;
+    const [r, c] = sq;
+
+    const legal = generateLegalMoves(this.state);
+
+    if (this.selectedSq) {
+      const matching = legal.filter(
+        m => m.fromR === this.selectedSq[0] && m.fromC === this.selectedSq[1] && m.toR === r && m.toC === c
+      );
+      if (matching.length > 0) {
+        if (matching[0].promo) {
+          this.pendingPromoMoves = matching;
+          document.getElementById('promoModal').classList.add('active');
+          return;
+        }
+        this.commitMove(matching[0]);
+        return;
+      }
+    }
+
+    const piece = this.state.board[r][c];
+    if (piece && pieceColor(piece) === this.state.turn) {
+      this.selectedSq = [r, c];
+      this.legalTargets = legal.filter(m => m.fromR === r && m.fromC === c);
+    } else {
+      this.selectedSq = null;
+      this.legalTargets = [];
+    }
+    this.draw();
+  }
+
+  commitMove(move) {
+    const prevState = {
+      board: cloneBoard(this.state.board),
+      turn: this.state.turn,
+      castling: { ...this.state.castling },
+      enPassant: this.state.enPassant ? [...this.state.enPassant] : null,
+      halfMoveClock: this.state.halfMoveClock,
+      fullMoveNumber: this.state.fullMoveNumber
+    };
+
+    const captured = move.isEnPassant
+      ? this.state.board[move.fromR][move.toC]
+      : this.state.board[move.toR][move.toC];
+
+    const nextState = applyMoveRaw(this.state, move);
+    const san = formatMoveSAN(prevState, move, nextState);
+
+    this.history.push({ prevState, move, san, captured });
+    this.state = nextState;
+    this.lastMove = move;
+    this.selectedSq = null;
+    this.legalTargets = [];
+    this.hintMove = null;
+
+    const oppMoves = generateLegalMoves(this.state);
+    const inChk = isInCheck(this.state.board, this.state.turn);
+
+    if (oppMoves.length === 0) {
+      this.gameStatus = inChk ? 'checkmate' : 'stalemate';
+    } else if (this.state.halfMoveClock >= 100) {
+      this.gameStatus = 'draw';
+    } else {
+      this.gameStatus = 'active';
+    }
+
+    this.sound.playMove(Boolean(captured), inChk || this.gameStatus === 'checkmate');
+    this.updateUI();
+    this.draw();
+    this.maybeTriggerAI();
+  }
+
+  undoMove() {
+    if (this.history.length === 0 || this.aiThinking) return;
+    const steps = this.mode !== 'pvp' && this.history.length >= 2 && this.state.turn !== (this.mode === 'ai_black' ? 'b' : 'w')
+      ? 2
+      : 1;
+
+    for (let i = 0; i < steps; i++) {
+      const pop = this.history.pop();
+      if (!pop) break;
+      this.state = pop.prevState;
+    }
+
+    this.lastMove = this.history.length > 0 ? this.history[this.history.length - 1].move : null;
+    this.selectedSq = null;
+    this.legalTargets = [];
+    this.hintMove = null;
+    this.gameStatus = 'active';
+    this.updateUI();
+    this.draw();
+  }
+
+  buildPGN() {
+    const lines = [];
+    for (let i = 0; i < this.history.length; i += 2) {
+      const moveNo = Math.floor(i / 2) + 1;
+      const wSan = this.history[i].san;
+      const bSan = this.history[i + 1] ? this.history[i + 1].san : '';
+      lines.push(`${moveNo}. ${wSan}${bSan ? ' ' + bSan : ''}`);
+    }
+    return lines.join(' ');
+  }
+
+  updateUI() {
+    const turnBadge = document.getElementById('turnBadge');
+    const statusText = document.getElementById('statusText');
+
+    if (this.gameStatus === 'checkmate') {
+      const winnerLabel = this.state.turn === 'w' ? '흑(Black)' : '백(White)';
+      turnBadge.textContent = '👑 체크메이트';
+      statusText.textContent = `${winnerLabel} 승리로 대국이 종료되었습니다.`;
+    } else if (this.gameStatus === 'stalemate') {
+      turnBadge.textContent = '🤝 스테일메이트';
+      statusText.textContent = '합법적인 수가 없어 무승부입니다.';
+    } else if (this.gameStatus === 'draw') {
+      turnBadge.textContent = '🤝 무승부';
+      statusText.textContent = '50수 규칙에 의해 무승부로 종료되었습니다.';
+    } else {
+      turnBadge.textContent = this.state.turn === 'w' ? '⚪ 백 차례' : '⚫ 흑 차례';
+      const chkPrefix = isInCheck(this.state.board, this.state.turn) ? '체크! ' : '';
+      statusText.textContent = this.aiThinking
+        ? `${chkPrefix}AI가 최적 수를 계산 중입니다...`
+        : `${chkPrefix}${this.state.turn === 'w' ? '백' : '흑'} 기물을 선택해 이동하세요.`;
+    }
+
+    // 형세 평가 바 업데이트
+    const rawEval = evaluateBoard(this.state.board) / 100;
+    const clamped = Math.max(-8, Math.min(8, rawEval));
+    const whitePct = 50 + (clamped / 16) * 100;
+    document.getElementById('evalWhiteFill').style.height = `${Math.max(6, Math.min(94, whitePct))}%`;
+    document.getElementById('evalText').textContent = `${rawEval >= 0 ? '+' : ''}${rawEval.toFixed(1)}`;
+
+    // 잡은 기물 표시
+    const capByWhite = [];
+    const capByBlack = [];
+    for (const h of this.history) {
+      if (!h.captured) continue;
+      if (isBlackPiece(h.captured)) capByWhite.push(GLYPHS[h.captured]);
+      else capByBlack.push(GLYPHS[h.captured]);
+    }
+    document.getElementById('capByWhite').textContent = capByWhite.join(' ') || '-';
+    document.getElementById('capByBlack').textContent = capByBlack.join(' ') || '-';
+
+    // 기보 로그 렌더링
+    const logEl = document.getElementById('moveLog');
+    logEl.innerHTML = '';
+    for (let i = 0; i < this.history.length; i += 2) {
+      const row = document.createElement('div');
+      row.className = 'move-pair';
+      const numSpan = document.createElement('span');
+      numSpan.className = 'move-num';
+      numSpan.textContent = `${Math.floor(i / 2) + 1}.`;
+
+      const wSpan = document.createElement('span');
+      wSpan.className = `move-token${i === this.history.length - 1 ? ' current' : ''}`;
+      wSpan.textContent = this.history[i].san;
+
+      const bSpan = document.createElement('span');
+      if (this.history[i + 1]) {
+        bSpan.className = `move-token${i + 1 === this.history.length - 1 ? ' current' : ''}`;
+        bSpan.textContent = this.history[i + 1].san;
+      }
+
+      row.append(numSpan, wSpan, bSpan);
+      logEl.appendChild(row);
+    }
+    logEl.scrollTop = logEl.scrollHeight;
   }
 
   draw() {
     const ctx = this.ctx;
-    ctx.save();
-    if (this.shake > 0) {
-      ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
-    }
+    const size = this.canvas.width;
+    const sq = size / 8;
+    const th = THEMES[this.themeKey] || THEMES.classic;
 
-    // 1. 아레나 잔디 및 석조 테두리
-    const grass = ctx.createLinearGradient(0, 0, 0, H);
-    grass.addColorStop(0, '#3a7d2c');
-    grass.addColorStop(0.5, '#4e9a38');
-    grass.addColorStop(1, '#3b7e2d');
-    ctx.fillStyle = grass;
-    ctx.fillRect(0, 0, W, H);
+    const wKing = findKing(this.state.board, 'w');
+    const bKing = findKing(this.state.board, 'b');
+    const wInChk = isInCheck(this.state.board, 'w');
+    const bInChk = isInCheck(this.state.board, 'b');
 
-    const tile = 36;
-    for (let y = 0; y < H; y += tile) {
-      for (let x = 0; x < W; x += tile) {
-        if (((Math.floor(x / tile) + Math.floor(y / tile)) & 1) === 0) {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-          ctx.fillRect(x, y, tile, tile);
+    for (let vr = 0; vr < 8; vr++) {
+      for (let vc = 0; vc < 8; vc++) {
+        const r = this.flipped ? 7 - vr : vr;
+        const c = this.flipped ? 7 - vc : vc;
+        const isLight = (r + c) % 2 === 0;
+
+        const isLastSq =
+          this.lastMove &&
+          ((this.lastMove.fromR === r && this.lastMove.fromC === c) ||
+            (this.lastMove.toR === r && this.lastMove.toC === c));
+
+        const isCheckedKing =
+          (wInChk && wKing && wKing[0] === r && wKing[1] === c) ||
+          (bInChk && bKing && bKing[0] === r && bKing[1] === c);
+
+        if (isCheckedKing) {
+          ctx.fillStyle = '#ef4444';
+        } else if (isLastSq) {
+          ctx.fillStyle = isLight ? th.lastL : th.lastD;
+        } else {
+          ctx.fillStyle = isLight ? th.light : th.dark;
+        }
+
+        const x = vc * sq;
+        const y = vr * sq;
+        ctx.fillRect(x, y, sq, sq);
+
+        // 선택된 칸 강조
+        if (this.selectedSq && this.selectedSq[0] === r && this.selectedSq[1] === c) {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.36)';
+          ctx.fillRect(x, y, sq, sq);
+        }
+
+        // 공격맵 히트맵 옵션
+        if (this.showHeatmap) {
+          const attW = isSquareAttacked(this.state.board, r, c, 'w');
+          const attB = isSquareAttacked(this.state.board, r, c, 'b');
+          if (attW && attB) {
+            ctx.fillStyle = 'rgba(168, 85, 247, 0.24)';
+            ctx.fillRect(x, y, sq, sq);
+          } else if (attW) {
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.20)';
+            ctx.fillRect(x, y, sq, sq);
+          } else if (attB) {
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.20)';
+            ctx.fillRect(x, y, sq, sq);
+          }
+        }
+
+        // 좌표 라벨
+        ctx.font = '700 10px sans-serif';
+        ctx.fillStyle = isLight ? th.coordL : th.coordD;
+        if (vc === 0) {
+          ctx.fillText(RANKS[r], x + 3, y + 11);
+        }
+        if (vr === 7) {
+          ctx.fillText(FILES[c], x + sq - 10, y + sq - 3);
+        }
+
+        // 합법 이동 힌트 마커
+        const targetMatch = this.legalTargets.find(m => m.toR === r && m.toC === c);
+        if (targetMatch) {
+          ctx.save();
+          if (this.state.board[r][c] || targetMatch.isEnPassant) {
+            ctx.strokeStyle = 'rgba(220, 38, 38, 0.78)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(x + sq / 2, y + sq / 2, sq * 0.42, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+            ctx.beginPath();
+            ctx.arc(x + sq / 2, y + sq / 2, sq * 0.16, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 기물 그리기
+        const piece = this.state.board[r][c];
+        if (piece) {
+          ctx.save();
+          ctx.font = `${Math.round(sq * 0.74)}px 'Segoe UI Symbol', 'Apple Color Emoji', sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+          ctx.shadowBlur = 4;
+          ctx.shadowOffsetY = 2;
+          ctx.fillStyle = isWhitePiece(piece) ? '#ffffff' : '#111827';
+          ctx.fillText(GLYPHS[piece], x + sq / 2, y + sq / 2 + 2);
+          ctx.restore();
         }
       }
     }
 
-    // 아레나 석조 프레임 & 관중석 깃발
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(3, 3, W - 6, H - 6);
+    // 힌트 화살표 표시
+    if (this.hintMove) {
+      const fvr = this.flipped ? 7 - this.hintMove.fromR : this.hintMove.fromR;
+      const fvc = this.flipped ? 7 - this.hintMove.fromC : this.hintMove.fromC;
+      const tvr = this.flipped ? 7 - this.hintMove.toR : this.hintMove.toR;
+      const tvc = this.flipped ? 7 - this.hintMove.toC : this.hintMove.toC;
 
-    const flags = [36, 154, 270, 388];
-    flags.forEach((fx, i) => {
-      ctx.fillStyle = i < 2 ? '#dc2626' : '#2563eb';
+      const x1 = (fvc + 0.5) * sq;
+      const y1 = (fvr + 0.5) * sq;
+      const x2 = (tvc + 0.5) * sq;
+      const y2 = (tvr + 0.5) * sq;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(234, 179, 8, 0.92)';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(fx - 6, 8);
-      ctx.lineTo(fx + 6, 8);
-      ctx.lineTo(fx, 18);
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.fillStyle = 'rgba(234, 179, 8, 0.95)';
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 14 * Math.cos(ang - 0.45), y2 - 14 * Math.sin(ang - 0.45));
+      ctx.lineTo(x2 - 14 * Math.cos(ang + 0.45), y2 - 14 * Math.sin(ang + 0.45));
       ctx.closePath();
       ctx.fill();
-    });
-
-    // 2. 소환 가능 영역 표시
-    const sel = this.deck.current();
-    if (!this.over && sel.kind !== 'spell') {
-      ctx.fillStyle = 'rgba(96, 165, 250, 0.11)';
-      ctx.fillRect(8, DEPLOY_Y, W - 16, H - DEPLOY_Y - 8);
-      if (!this.towers.some(t => t.id === 'e_left' && t.hp > 0)) {
-        ctx.fillRect(8, 172, W / 2 - 8, DEPLOY_Y - 172);
-      }
-      if (!this.towers.some(t => t.id === 'e_right' && t.hp > 0)) {
-        ctx.fillRect(W / 2, 172, W / 2 - 8, DEPLOY_Y - 172);
-      }
-      ctx.strokeStyle = 'rgba(191, 219, 254, 0.45)';
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      ctx.moveTo(10, DEPLOY_Y);
-      ctx.lineTo(W - 10, DEPLOY_Y);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.restore();
     }
-
-    // 3. 로얄 강 & 다리
-    const water = ctx.createLinearGradient(0, RIVER_Y1, 0, RIVER_Y2);
-    water.addColorStop(0, '#0284c7');
-    water.addColorStop(0.5, '#0ea5e9');
-    water.addColorStop(1, '#0369a1');
-    ctx.fillStyle = water;
-    ctx.fillRect(0, RIVER_Y1, W, RIVER_Y2 - RIVER_Y1);
-
-    ctx.strokeStyle = 'rgba(240, 249, 255, 0.4)';
-    ctx.lineWidth = 1.5;
-    const shift = (performance.now() * 0.025) % 28;
-    for (let x = -28 + shift; x < W; x += 28) {
-      ctx.beginPath();
-      ctx.moveTo(x, RIVER_CY - 4);
-      ctx.lineTo(x + 13, RIVER_CY + 3);
-      ctx.stroke();
-    }
-
-    for (const b of BRIDGES) {
-      const bx = b.x - b.w / 2;
-      const by = RIVER_Y1 - 4;
-      const bh = RIVER_Y2 - RIVER_Y1 + 8;
-      ctx.fillStyle = '#5c2d0c';
-      ctx.fillRect(bx, by, b.w, bh);
-      ctx.fillStyle = '#d97706';
-      for (let py = by + 3; py < by + bh - 3; py += 7) {
-        ctx.fillRect(bx + 2, py, b.w - 4, 4);
-      }
-      ctx.strokeStyle = '#fde68a';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(bx, by, b.w, bh);
-    }
-
-    // 4. 타워 렌더링
-    for (const t of this.towers) {
-      if (t.hp <= 0) continue;
-      const offY = t.team === 'player' ? t.recoil * 6 : -t.recoil * 6;
-      const tx = t.x;
-      const ty = t.y + offY;
-
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
-      ctx.beginPath();
-      ctx.ellipse(tx, ty + t.r * 0.68, t.r * 1.08, t.r * 0.46, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      const bodyGrad = ctx.createRadialGradient(tx - t.r * 0.3, ty - t.r * 0.3, 4, tx, ty, t.r);
-      if (t.flash > 0) {
-        bodyGrad.addColorStop(0, '#ffffff');
-        bodyGrad.addColorStop(1, '#e2e8f0');
-      } else if (t.team === 'player') {
-        bodyGrad.addColorStop(0, '#60a5fa');
-        bodyGrad.addColorStop(1, t.king ? '#1e3a8a' : '#1d4ed8');
-      } else {
-        bodyGrad.addColorStop(0, '#f87171');
-        bodyGrad.addColorStop(1, t.king ? '#7f1d1d' : '#b91c1c');
-      }
-      ctx.fillStyle = bodyGrad;
-      ctx.beginPath();
-      ctx.arc(tx, ty, t.r, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.lineWidth = t.king ? 3.5 : 2.5;
-      ctx.strokeStyle = t.king ? '#fde047' : '#f1f5f9';
-      ctx.stroke();
-
-      if (t.king) {
-        ctx.fillStyle = t.awake ? '#facc15' : '#94a3b8';
-        ctx.beginPath();
-        ctx.moveTo(tx - 11, ty - 3);
-        ctx.lineTo(tx - 13, ty - 16);
-        ctx.lineTo(tx - 4, ty - 9);
-        ctx.lineTo(tx, ty - 18);
-        ctx.lineTo(tx + 4, ty - 9);
-        ctx.lineTo(tx + 13, ty - 16);
-        ctx.lineTo(tx + 11, ty - 3);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      this.drawBar(ctx, tx, ty - t.r - 12, t.king ? 50 : 38, 6, t.hp, t.maxHp, t.team);
-    }
-
-    // 5. 지상 & 공중 유닛 렌더링
-    [false, true].forEach(isFly => {
-      for (const u of this.units) {
-        if (u.hp <= 0 || Boolean(u.flying) !== isFly) continue;
-        const hop = u.flying ? Math.sin(u.phase * 1.4) * 4.5 : Math.abs(Math.sin(u.phase)) * 2.5;
-        const uy = u.y - hop - (u.flying ? 10 : 0);
-        const scale = u.swing > 0 ? 1 + Math.sin((u.swing / 0.22) * Math.PI) * 0.22 : 1;
-        const r = u.r * scale;
-
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-        ctx.beginPath();
-        ctx.ellipse(u.x, u.y + u.r * 0.55, u.r * 0.85, u.r * 0.35, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (u.cardId === 'dragon') {
-          const flap = Math.sin(u.phase * 2.2) * 8;
-          ctx.fillStyle = u.flash > 0 ? '#fff' : '#059669';
-          ctx.beginPath();
-          ctx.ellipse(u.x - r - 4, uy + flap * 0.4, 8, 4.5, -0.3, 0, Math.PI * 2);
-          ctx.ellipse(u.x + r + 4, uy + flap * 0.4, 8, 4.5, 0.3, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.fillStyle = u.flash > 0 ? '#ffffff' : u.accent;
-        ctx.beginPath();
-        ctx.arc(u.x, uy, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = u.team === 'player' ? '#ffffff' : '#1e1b4b';
-        ctx.stroke();
-
-        const ang = Math.atan2(u.vy || (u.team === 'enemy' ? 1 : -1), u.vx || 0);
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath();
-        ctx.arc(u.x + Math.cos(ang) * (r * 0.4), uy + Math.sin(ang) * (r * 0.4), Math.max(2.5, r * 0.26), 0, Math.PI * 2);
-        ctx.fill();
-
-        this.drawBar(ctx, u.x, uy - r - 9, Math.max(22, u.r * 2.1), 4.5, u.hp, u.maxHp, u.team);
-      }
-    });
-
-    // 6. 투사체 & 파이어볼
-    for (const s of this.shots) {
-      ctx.fillStyle = s.color;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    for (const sp of this.spells) {
-      const p = Math.min(1, sp.t / sp.dur);
-      const sy = sp.team === 'player' ? H + 20 : -20;
-      const fy = sy + (sp.y - sy) * p;
-      ctx.strokeStyle = 'rgba(251, 146, 60, 0.75)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-      ctx.stroke();
-
-      const fg = ctx.createRadialGradient(sp.x, fy, 2, sp.x, fy, sp.r * 0.5);
-      fg.addColorStop(0, '#fef08a');
-      fg.addColorStop(0.55, '#f97316');
-      fg.addColorStop(1, 'rgba(220, 38, 38, 0.15)');
-      ctx.fillStyle = fg;
-      ctx.beginPath();
-      ctx.arc(sp.x, fy, sp.r * 0.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 7. 소환 범위 미리보기
-    if (this.cursor.over && !this.over && !this.paused) {
-      const ok = canDeploy(this.cursor.x, this.cursor.y, sel, this.towers) && this.elixir >= sel.cost;
-      const rad = sel.kind === 'spell' ? sel.radius : sel.unit.r;
-      ctx.strokeStyle = ok ? 'rgba(74, 222, 128, 0.9)' : 'rgba(248, 113, 113, 0.85)';
-      ctx.fillStyle = ok ? 'rgba(74, 222, 128, 0.18)' : 'rgba(248, 113, 113, 0.15)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(this.cursor.x, this.cursor.y, rad, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    // 8. 파티클 & 데미지 팝업
-    for (const pt of this.sparks) {
-      ctx.globalAlpha = Math.max(0, pt.life / pt.max);
-      ctx.fillStyle = pt.color;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    for (const m of this.popups) {
-      ctx.globalAlpha = Math.max(0, Math.min(1, (m.life / m.max) * 1.4));
-      ctx.font = `900 ${m.size}px 'Segoe UI', 'Malgun Gothic', sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)';
-      ctx.lineWidth = 3.5;
-      ctx.strokeText(m.text, m.x, m.y);
-      ctx.fillStyle = m.color;
-      ctx.fillText(m.text, m.x, m.y);
-    }
-    ctx.globalAlpha = 1;
-
-    ctx.restore();
   }
 
-  drawBar(ctx, x, y, w, h, hp, maxHp, team) {
-    const r = Math.max(0, Math.min(1, hp / maxHp));
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-    ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, h + 2);
-    ctx.fillStyle = team === 'player' ? '#38bdf8' : '#f87171';
-    ctx.fillRect(x - w / 2, y, w * r, h);
-  }
-
-  loop(ts) {
-    if (!this.lastTime) this.lastTime = ts;
-    const dt = Math.min(0.05, Math.max(0, (ts - this.lastTime) / 1000));
-    this.lastTime = ts;
-    this.update(dt);
-    this.draw();
-    requestAnimationFrame(t => this.loop(t));
+  renderLoop() {
+    requestAnimationFrame(() => this.renderLoop());
   }
 }
 
-window.addEventListener('DOMContentLoaded', () => new RoyaleGame());
+window.addEventListener('DOMContentLoaded', () => {
+  new ChessStudioApp();
+});
 </script>
 </body>
 </html>
